@@ -1,0 +1,217 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-graphite: #18262e;
+  --color-paper: #f6f4ef;
+  --color-petrol: #005c67;
+  --color-oxide: #b33e24;
+  --color-steel: #53636d;
+  --color-rule: #cbd2d2;
+  --font-display:
+    "Barlow Condensed", "Arial Narrow", "Liberation Sans Narrow", sans-serif;
+  --font-body: "Source Sans 3", Arial, sans-serif;
+}
+
+body {
+  @apply bg-paper font-body text-graphite tabular-nums;
+}
+
+h1,
+h2 {
+  @apply font-display font-semibold;
+}
+
+h2 {
+  @apply text-4xl leading-none;
+}
+
+:where(a, button):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+section[id] {
+  scroll-margin-top: 1rem;
+}
+
+.layout-shell {
+  width: min(100% - 2rem, 80rem);
+  margin-inline: auto;
+}
+
+.site-header,
+.site-footer {
+  @apply bg-graphite text-paper;
+}
+
+.site-header {
+  border-block-end: 4px solid var(--color-petrol);
+}
+
+.header-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.wordmark {
+  @apply inline-flex min-h-11 items-center gap-2 font-display text-4xl font-bold leading-none;
+  padding-block: 0.5rem;
+}
+
+.registration-mark {
+  width: 1rem;
+  height: 1.25rem;
+  background: #9bdce0;
+  clip-path: polygon(55% 0, 100% 0, 45% 100%, 0 100%);
+}
+
+.main-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.main-nav a,
+.footer-link,
+.text-link {
+  @apply inline-flex min-h-11 items-center font-semibold;
+}
+
+.main-nav a[aria-current="page"],
+.main-nav a:hover,
+.footer-link,
+.text-link {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.skip-link {
+  @apply bg-paper text-graphite absolute z-10 p-3 font-semibold;
+  inset: 0.5rem auto auto 1rem;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.hero {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.hero-copy h1 {
+  font-size: clamp(3.25rem, 7vw, 7rem);
+  line-height: 0.94;
+  max-width: 9ch;
+}
+
+.hero-copy p {
+  @apply mt-4 text-steel text-lg leading-snug;
+  max-width: 36ch;
+}
+
+.primary-link {
+  @apply mt-6 inline-flex min-h-11 items-center bg-petrol px-5 py-2 font-bold text-white;
+  border-radius: 2px;
+}
+
+.primary-link:hover {
+  @apply bg-graphite;
+}
+
+.primary-link:focus-visible {
+  outline-color: var(--color-petrol);
+}
+
+.hero-media {
+  @apply relative isolate overflow-hidden bg-graphite;
+  aspect-ratio: 4 / 3;
+}
+
+.hero-media img {
+  object-fit: cover;
+  object-position: 54% center;
+}
+
+.information-section {
+  @apply border-rule border-t;
+}
+
+.fitment-inner,
+.status-inner,
+.footer-inner {
+  @apply flex flex-wrap justify-between gap-x-8 gap-y-4 py-7;
+}
+
+.fitment-inner p,
+.status-inner p {
+  @apply mt-2;
+}
+
+.fitment-fields {
+  @apply border-rule grid w-full max-w-md grid-cols-2 self-center border-b;
+}
+
+.fitment-fields li {
+  @apply border-rule border-t px-2 py-2 font-semibold;
+}
+
+.fitment-fields li:nth-child(even) {
+  @apply border-rule border-l;
+}
+
+.status-inner {
+  align-items: center;
+}
+
+.text-link {
+  @apply text-petrol;
+}
+
+.footer-inner {
+  align-items: center;
+}
+
+@media (min-width: 48rem) {
+  .layout-shell {
+    width: min(100% - 4rem, 80rem);
+  }
+
+  .header-inner {
+    min-height: 4.75rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .hero-media {
+    aspect-ratio: auto;
+    min-height: clamp(22rem, 38vw, 35rem);
+    clip-path: polygon(7% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+}
+
+@media (min-width: 64rem) {
+  .fitment-fields {
+    @apply grid-cols-4;
+  }
+
+  .fitment-fields li + li {
+    @apply border-rule border-l;
+  }
+}
