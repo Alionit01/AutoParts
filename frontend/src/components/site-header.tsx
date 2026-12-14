@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
 
-export function SiteHeader() {
+import { getViewer } from "@/features/auth/server";
+
+export async function SiteHeader() {
+  const viewer = await getViewer();
   return (
     <header className="site-header">
       <a className="skip-link" href="#main-content">
@@ -12,15 +15,20 @@ export function SiteHeader() {
         <nav aria-label="Main navigation">
           <ul className="main-nav">
             <li>
-              <Link href="/" aria-current="page">
-                Overview
-              </Link>
+              <Link href="/">Overview</Link>
             </li>
             <li>
               <Link href="/#fitment">Vehicle fitment</Link>
             </li>
             <li>
               <Link href="/#api-status">API status</Link>
+            </li>
+            <li>
+              {viewer.status === "authenticated" ? (
+                <Link href="/account">Account</Link>
+              ) : (
+                <Link href="/login">Sign in</Link>
+              )}
             </li>
           </ul>
         </nav>

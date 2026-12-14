@@ -5,8 +5,7 @@ from fastapi.responses import JSONResponse
 
 async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
     errors = [
-        {"loc": error["loc"], "msg": error["msg"], "type": error["type"]}
-        for error in exc.errors()
+        {"loc": error["loc"], "msg": error["msg"], "type": error["type"]} for error in exc.errors()
     ]
     return JSONResponse(status_code=422, content={"detail": errors})
 

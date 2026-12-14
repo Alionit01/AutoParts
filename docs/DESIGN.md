@@ -21,6 +21,7 @@ Use Barlow Condensed Semibold for headings and Source Sans 3 for body text and c
 
 ## Core interactions
 
+- **Sign in and register.** Use the workshop photograph and angled edge at tablet and desktop widths. On narrow screens, prioritize a single-column form with persistent labels, visible focus and inline validation. Keep the entered name and email on submission errors.
 - **Find parts.** Present Make, Model, Year and Variant in dependency order. Reset downstream fields when an upstream value changes. Keep the active vehicle and filters visible in results and preserve them through navigation. Show a way to edit the selection and recover from zero matches.
 - **Evaluate a part.** Group part photo, name, SKU, price, stock and fitment near the cart action. Use explicit states such as `Fits selected vehicle`, `No matching fitment` and `Select a vehicle to check fitment`. Label synthetic compatibility as demo data. Format prices as `PKR 4,500`.
 - **Place an order.** Keep quantity controls and the order summary visible. Label the action `Place demo order` and identify the payment method as `Simulated cash on delivery`. Surface stock changes and form errors beside the affected field or item and preserve entered values on recoverable errors.

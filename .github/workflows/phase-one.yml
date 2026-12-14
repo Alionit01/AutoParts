@@ -22,6 +22,8 @@ jobs:
     env:
       AUTOPARTS_DATABASE_URL: postgresql+asyncpg://autoparts:autoparts_ci_only@127.0.0.1:5432/autoparts_test
       AUTOPARTS_TEST_DATABASE_URL: postgresql+asyncpg://autoparts:autoparts_ci_only@127.0.0.1:5432/autoparts_test
+      AUTOPARTS_ENVIRONMENT: development
+      AUTH_COOKIE_SECURE: "false"
       API_INTERNAL_URL: http://127.0.0.1:8000
       API_PUBLIC_URL: http://127.0.0.1:8000
       NEXT_TELEMETRY_DISABLED: "1"
@@ -41,13 +43,17 @@ jobs:
           python -m pip install -r requirements-dev.txt
           ruff check .
           ruff format --check .
+          alembic upgrade 0001_baseline
+          alembic upgrade head
+          alembic downgrade 0001_baseline
           alembic upgrade head
           alembic check
           python -m pytest
+          python -m app.seed
       - name: Check and build frontend
         working-directory: frontend
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm ci
           npm run lint
           npm run format:check
           npm run typecheck

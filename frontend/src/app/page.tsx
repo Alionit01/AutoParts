@@ -39,7 +39,8 @@ export default function Home() {
           <div>
             <h2 id="fitment-title">Vehicle fitment</h2>
             <p>
-              These details identify which parts are compatible with your vehicle.
+              These details identify which parts are compatible with your
+              vehicle.
             </p>
           </div>
           <ol className="fitment-fields" role="list">

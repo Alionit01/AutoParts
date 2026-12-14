@@ -30,9 +30,7 @@ export function ApiStatus() {
       <div className="layout-shell status-inner">
         <div>
           <h2 id="api-title">API status</h2>
-          <Suspense
-            fallback={<p role="status">Checking API and database…</p>}
-          >
+          <Suspense fallback={<p role="status">Checking API and database…</p>}>
             <HealthResult />
           </Suspense>
         </div>

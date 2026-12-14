@@ -1,17 +1,20 @@
 export type ApiHealth = "ready" | "database-unavailable" | "api-unavailable";
 
 export function apiDocsUrl(): string {
-  return new URL(
-    "/docs",
-    process.env.API_PUBLIC_URL ?? "http://localhost:8000",
-  ).href;
+  return new URL("/docs", process.env.API_PUBLIC_URL ?? "http://localhost:8000")
+    .href;
 }
 
-export async function getApiHealth(
+export function apiInternalUrl(
+  path: string,
   baseUrl = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8000",
-): Promise<ApiHealth> {
+): URL {
+  return new URL(path, baseUrl);
+}
+
+export async function getApiHealth(baseUrl?: string): Promise<ApiHealth> {
   try {
-    const response = await fetch(new URL("/api/v1/health", baseUrl), {
+    const response = await fetch(apiInternalUrl("/api/v1/health", baseUrl), {
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });

@@ -1,12 +1,15 @@
+from collections.abc import AsyncIterator
+
+from fastapi import Request
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
 from app.config import Settings
 
 
 class Base(DeclarativeBase):
-    """Metadata for Alembic and future domain models."""
+    """Shared metadata for SQLAlchemy and Alembic."""
 
 
 def create_engine(settings: Settings) -> AsyncEngine:
@@ -21,3 +24,8 @@ def create_engine(settings: Settings) -> AsyncEngine:
 async def check_database(engine: AsyncEngine) -> None:
     async with engine.connect() as connection:
         await connection.execute(text("SELECT 1"))
+
+
+async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
+    async with request.app.state.session_factory() as session:
+        yield session

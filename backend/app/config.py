@@ -1,4 +1,6 @@
-from pydantic import AnyHttpUrl, PostgresDsn, field_validator
+from typing import Annotated, Literal
+
+from pydantic import AnyHttpUrl, Field, PostgresDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,6 +18,16 @@ class Settings(BaseSettings):
         AnyHttpUrl("http://127.0.0.1:3000"),
     ]
     docs_enabled: bool = True
+    environment: Literal["development", "production"] = "production"
+    jwt_secret: SecretStr | None = None
+    jwt_lifetime_minutes: Annotated[int, Field(ge=5, le=60)] = 30
+
+    @field_validator("jwt_secret")
+    @classmethod
+    def require_long_signing_key(cls, secret: SecretStr | None) -> SecretStr | None:
+        if secret is not None and len(secret.get_secret_value().encode()) < 32:
+            raise ValueError("JWT signing key must be at least 32 bytes")
+        return secret
 
     @field_validator("database_url")
     @classmethod

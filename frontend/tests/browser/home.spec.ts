@@ -16,7 +16,9 @@ test("landing, keyboard navigation and API status", async ({ page }) => {
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expect(artwork).toBeVisible();
   await expect
-    .poll(() => artwork.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+    .poll(() =>
+      artwork.evaluate((img) => (img as HTMLImageElement).naturalWidth),
+    )
     .toBeGreaterThan(0);
   await expect(page.getByRole("status")).toHaveText(
     "API and database connected",

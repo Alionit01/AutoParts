@@ -8,7 +8,7 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
-        command: "npm run start",
+        command: "npm run start -- --hostname 127.0.0.1",
         url: baseURL,
         reuseExistingServer: !process.env.CI,
       },

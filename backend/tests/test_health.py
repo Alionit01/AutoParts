@@ -1,5 +1,4 @@
 import asyncio
-import os
 from unittest.mock import AsyncMock
 
 import pytest
@@ -22,6 +21,7 @@ def make_request(database_url: str):
             database_url=database_url,
             cors_origins=["http://localhost:3000"],
             docs_enabled=True,
+            environment="development",
             _env_file=None,
         )
     )
@@ -87,11 +87,8 @@ def test_cors_allows_configured_origin_only(request_api):
 
 
 @pytest.mark.integration
-def test_health_checks_live_postgres():
-    url = os.environ.get("AUTOPARTS_TEST_DATABASE_URL")
-    if url is None:
-        pytest.skip("Set AUTOPARTS_TEST_DATABASE_URL to a test PostgreSQL database")
-    response = make_request(url)("GET", "/api/v1/health")
+def test_health_checks_live_postgres(database_url):
+    response = make_request(database_url)("GET", "/api/v1/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "ok"}
