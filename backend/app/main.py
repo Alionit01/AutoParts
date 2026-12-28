@@ -11,6 +11,7 @@ from app.api.health import router as health_router
 from app.auth.router import admin_router
 from app.auth.router import router as auth_router
 from app.auth.service import AuthService
+from app.catalog.router import router as catalog_router
 from app.config import Settings
 from app.database import create_engine
 from app.errors import internal_error, validation_error
@@ -32,7 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="AutoParts API",
-        version="0.2.0",
+        version="0.3.0",
         description="REST API for the AutoParts vehicle-fitment storefront.",
         docs_url="/docs" if config.docs_enabled else None,
         openapi_url="/openapi.json" if config.docs_enabled else None,
@@ -56,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             response.headers["Cache-Control"] = "no-store"
         return response
 
+    app.include_router(catalog_router, prefix="/api/v1")
     app.include_router(health_router, prefix="/api/v1")
     app.include_router(auth_router, prefix="/api/v1")
     app.include_router(admin_router, prefix="/api/v1")

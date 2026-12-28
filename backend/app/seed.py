@@ -4,7 +4,7 @@ import asyncio
 from dataclasses import asdict, dataclass
 from decimal import Decimal
 
-from sqlalchemy import select, tuple_
+from sqlalchemy import select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette.concurrency import run_in_threadpool
@@ -78,6 +78,7 @@ async def seed_catalog(db: AsyncSession) -> SeedCounts:
                     "stock": stock,
                     "description": f"{part.description} Demo listing for {model_name}.",
                     "is_demo": True,
+                    "image_url": f"/catalog/{part.code.lower()}.webp",
                 }
             )
             fitments_by_sku[sku] = [
@@ -93,6 +94,14 @@ async def seed_catalog(db: AsyncSession) -> SeedCounts:
     }
     if any(not row.is_demo for row in by_sku.values()):
         raise ValueError("A demo SKU belongs to an existing non-demo product")
+    for part in PARTS:
+        skus = [f"DEMO-{platform.code}-{part.code}" for platform in PLATFORMS]
+        await db.execute(
+            update(Product)
+            .where(Product.sku.in_(skus), Product.is_demo, Product.image_url.is_(None))
+            .values(image_url=f"/catalog/{part.code.lower()}.webp")
+        )
+
     fitments = [
         {"product_id": by_sku[sku].id, "vehicle_id": vehicle_id}
         for sku, ids in fitments_by_sku.items()

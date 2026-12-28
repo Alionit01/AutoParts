@@ -1,47 +1,57 @@
 import assert from "node:assert/strict";
 import { expect, test } from "@playwright/test";
 
-test("landing, keyboard navigation and API status", async ({ page }) => {
+test("homepage, category navigation and keyboard access", async ({ page }) => {
   await page.goto("/");
-
-  const heading = page.getByRole("heading", { level: 1 });
-  const navigation = page.getByRole("navigation", { name: "Main navigation" });
-  const fitmentLink = navigation.getByRole("link", { name: "Vehicle fitment" });
-  const artwork = page.getByRole("img", { name: /ventilated brake rotor/ });
-  const skipLink = page.getByRole("link", { name: "Skip to content" });
-  const fitment = page.getByRole("heading", { name: "Vehicle fitment" });
-
-  await expect(heading).toHaveText("Find parts for your vehicle");
-  await expect(fitmentLink).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Find parts for your vehicle",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Featured parts" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Select your vehicle" }),
+  ).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
-  await expect(artwork).toBeVisible();
-  await expect
-    .poll(() =>
-      artwork.evaluate((img) => (img as HTMLImageElement).naturalWidth),
-    )
-    .toBeGreaterThan(0);
-  await expect(page.getByRole("status")).toHaveText(
-    "API and database connected",
-  );
-
-  const hasOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > innerWidth,
-  );
-  expect(hasOverflow).toBe(false);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
 
   await page.keyboard.press("Tab");
-  await expect(skipLink).toBeFocused();
+  await expect(
+    page.getByRole("link", { name: "Skip to content" }),
+  ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
 
-  await fitmentLink.click();
-  await expect(page).toHaveURL(/#fitment$/);
-  await expect(fitment).toBeInViewport();
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  if (await menu.isVisible()) {
+    await menu.click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+    await menu.click();
+  }
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Categories", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#categories$/);
+  await expect(
+    page.getByRole("heading", { name: "Shop by category" }),
+  ).toBeInViewport();
 
-  const docsLink = page.getByRole("link", { name: "Open Swagger UI" });
-  const swaggerUrl = await docsLink.getAttribute("href");
-  assert.ok(swaggerUrl);
-  const swagger = await page.request.get(swaggerUrl);
-  expect(swagger.ok()).toBe(true);
-  expect(await swagger.text()).toContain("Swagger UI");
+  const docsUrl = await page
+    .getByRole("link", { name: "API documentation" })
+    .getAttribute("href");
+  assert.ok(docsUrl);
+  const docs = await page.request.get(docsUrl);
+  expect(docs.ok()).toBe(true);
+  expect(await docs.text()).toContain("Swagger UI");
+  const health = await page.request.get(
+    new URL("/api/v1/health", docsUrl).href,
+  );
+  expect(await health.json()).toEqual({ status: "ok", database: "ok" });
 });

@@ -19,6 +19,14 @@ Lead with **Find parts for your vehicle** and place the vehicle selector and nam
 
 Use Barlow Condensed Semibold for headings and Source Sans 3 for body text and controls. Start body and input text at `1rem` and use tabular figures for prices and quantities. Align detail values beneath a consistent label column. Use a 4 px spacing scale and reserve a small corner radius for controls. Show licensed or original part photos at a consistent angle and size, with alt text describing the part where useful. Use stable image proportions to avoid layout shift.
 
+The storefront serves the Latin WOFF2 fonts locally. The files and their accompanying SIL Open Font Licenses live in [frontend/public/fonts](../frontend/public/fonts/). [Barlow Condensed](https://github.com/google/fonts/tree/main/ofl/barlowcondensed), [Source Sans 3](https://github.com/google/fonts/tree/main/ofl/sourcesans3)
+
+## Storefront layouts
+
+Use the workshop photograph in a static, replaceable homepage hero. The homepage places parts search in the hero and the vehicle selector immediately below. Featured parts use uniform image fields, and the category directory uses ruled rows. Listing pages use a compact vehicle strip, an inline filter rail on wide screens and a modal filter drawer on smaller screens. Part details place the fitment verdict next to price and stock and link to the vehicle selector.
+
+The catalog illustrations are original generated views of part types for the synthetic listings. The hero uses the existing AutoParts workshop image. The demo notice identifies simulated pricing, stock and fitment on catalog and detail pages.
+
 ## Core interactions
 
 - **Sign in and register.** Use the workshop photograph and angled edge at tablet and desktop widths. On narrow screens, prioritize a single-column form with persistent labels, visible focus and inline validation. Keep the entered name and email on submission errors.
