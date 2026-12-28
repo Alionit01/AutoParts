@@ -4,6 +4,7 @@ from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     DateTime,
@@ -23,6 +24,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
 Role = Literal["customer", "admin"]
+OrderStatus = Literal["pending", "confirmed", "shipped", "delivered", "cancelled"]
 
 
 class User(Base):
@@ -138,6 +140,7 @@ class Cart(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
+    revision: Mapped[int] = mapped_column(BigInteger, server_default="0")
 
     user: Mapped[User] = relationship(back_populates="cart")
     items: Mapped[list["CartItem"]] = relationship(back_populates="cart", passive_deletes="all")
@@ -168,15 +171,21 @@ class Order(Base):
             "status IN ('pending', 'confirmed', 'shipped', 'delivered', 'cancelled')",
             name="ck_orders_status",
         ),
-        CheckConstraint("total BETWEEN 0 AND 9999999999.99", name="ck_orders_total"),
+        CheckConstraint("total BETWEEN 0 AND 9999999999999999999999.99", name="ck_orders_total"),
+        UniqueConstraint("user_id", "checkout_key", name="uq_orders_user_checkout_key"),
         Index("ix_orders_user_created", "user_id", "created_at"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
-    status: Mapped[str] = mapped_column(String(12), server_default="pending")
-    total: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    status: Mapped[OrderStatus] = mapped_column(String(12), server_default="pending")
+    total: Mapped[Decimal] = mapped_column(Numeric(24, 2))
     address: Mapped[str] = mapped_column(Text)
+    recipient_name: Mapped[str | None] = mapped_column(String(100))
+    phone: Mapped[str | None] = mapped_column(String(16))
+    city: Mapped[str | None] = mapped_column(String(100))
+    checkout_key: Mapped[UUID | None]
+    checkout_fingerprint: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     user: Mapped[User] = relationship(back_populates="orders")

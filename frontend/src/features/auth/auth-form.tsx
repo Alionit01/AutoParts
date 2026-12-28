@@ -6,7 +6,13 @@ import type { FormState } from "./contracts";
 
 const initialState: FormState = {};
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+export function AuthForm({
+  mode,
+  returnTo,
+}: {
+  mode: "login" | "register";
+  returnTo?: string;
+}) {
   const creating = mode === "register";
   const submitLabel = creating ? "Create account" : "Sign in";
   const progressLabel = creating ? "Creating account…" : "Signing in…";
@@ -19,6 +25,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     <form action={action} className="account-form">
+      {returnTo && <input type="hidden" name="next" value={returnTo} />}
       {creating && (
         <div className="account-field">
           <label htmlFor="display_name">Name</label>

@@ -25,10 +25,10 @@ flowchart LR
 | Auth sessions | A user may have multiple sessions. Each row stores a UUID and an expiry. Deleting an account removes its sessions. |
 | Categories, Products | Each product belongs to one category. SKU is unique. Use fixed-precision PKR amounts and enforce non-negative prices and stock. Admins deactivate products and categories. Preserve products referenced by historical orders. |
 | Vehicles, Fitments | A vehicle record captures make, model, year and engine or variant. A unique product–vehicle pair represents each many-to-many fitment. Filter through actual mappings for selected criteria. |
-| Cart items | Each line links a cart and product. The cart–product pair is unique and quantity is positive. |
-| Orders, Order items | An order belongs to one customer and contains one or more lines. Each line records product, positive quantity and the unit price at checkout. An order records its status, PKR total, address and creation time. PostgreSQL restricts status values. Phase 4 checkout will create the order and its first line together and enforce status transitions in the service. |
+| Cart items | Each line links a cart and product. The cart–product pair is unique and quantity is positive. FastAPI applies the 1–99 range and stock limits to cart writes. Each change increments the cart revision. |
+| Orders, Order items | An order belongs to one customer and checkout creates one or more lines. Each line records product, quantity and the checkout unit price. Orders keep the PKR total, status, creation time and delivery details. Checkout keys are unique per customer. |
 
-SQLAlchemy models live in `backend/app/models.py`. Alembic revision `0002_phase_two` adds the eight proposal tables and `auth_sessions`. Monetary columns use `NUMERIC(12,2)` with Python `Decimal`. PostgreSQL enforces foreign keys, positive line quantities, unique fitment and cart pairs, and non-negative finite prices and stock. Historical order lines restrict product deletion and retain their original unit price. Product and category availability use an active flag.
+SQLAlchemy models live in `backend/app/models.py`. Alembic revision `0002_phase_two` adds the eight proposal tables and `auth_sessions`. Revision `0003_checkout` adds the cart revision, delivery contacts and checkout key and fingerprint. Existing order addresses and unit prices are preserved, and legacy contact and checkout fields are nullable. Product and line prices use `NUMERIC(12,2)`. Order totals use `NUMERIC(24,2)` to accommodate multiple high-value lines. FastAPI uses Python `Decimal` for both. PostgreSQL enforces foreign keys, positive line quantities, unique fitment and cart pairs, and non-negative finite prices and stock. Historical order lines restrict product deletion and retain their original unit price. Product and category availability use an active flag.
 
 The deterministic development seed stores original listings with a demo flag and maps them to illustrative Pakistani vehicle fixtures. The storefront uses the flag to identify simulated prices, stock and fitments. [Dataset details](../README.md#demo-dataset)
 
@@ -36,8 +36,8 @@ The deterministic development seed stores original listings with a demo flag and
 
 - **Readiness.** `GET /api/v1/health` checks PostgreSQL and returns HTTP 200 with `status` and `database` both set to `ok`. If PostgreSQL cannot be reached, it returns HTTP 503 with both fields set to `unavailable`. Next.js calls this API from the server using `API_INTERNAL_URL`.
 - **Catalog.** Next.js reads public catalog endpoints on the server. Browser controls carry search, filters and the selected vehicle ID in the URL. FastAPI validates those inputs and queries active products and categories in PostgreSQL.
-- **Access.** Registration creates a customer and starts a session. `/auth/me` derives the user from the authenticated session, and profile updates accept only the caller’s display name. The API checks the current database role for `/admin/access`. Future cart and order routes will scope queries to the authenticated owner, and future management routes will require the administrator role.
-- **Checkout.** Read the authenticated customer's cart and current database prices. Validate quantities, product availability and stock, compute totals with fixed precision and snapshot line prices. Create the order and its lines, deduct stock and clear purchased cart lines in one transaction. Protect the cart and stock rows from concurrent updates and handle repeat submissions so they cannot create duplicate orders. On failure, roll back the whole operation.
+- **Access.** Registration creates a customer and starts a session. `/auth/me` derives the user from the authenticated session, and profile updates accept only the caller’s display name. Cart and customer order queries use the authenticated owner. The API checks the current database role for administrator status changes.
+- **Purchase.** The Next.js server forwards the session token and uses uncached API reads for the cart count, checkout summary and order views. Server Actions submit mutations and refresh the affected views. FastAPI calculates prices and applies stock, ownership and status rules. [Purchase API](../README.md#cart-checkout-and-orders)
 
 ## Catalog contract
 
@@ -54,6 +54,13 @@ FastAPI hashes passwords with Argon2id and returns an HS256 JWT on successful re
 Next.js Server Actions submit credentials to FastAPI and set an HTTP-only, SameSite=Lax cookie. Secure cookies are the default. Protected Server Components call FastAPI with the bearer token and use request-scoped session data. The browser receives UI state and the HTTP-only cookie. Next.js forwards the token to FastAPI from the server. [Next.js authentication guide](https://nextjs.org/docs/app/guides/authentication)
 
 Only development mode can run the seed or authenticate its demo users. In development the API generates a temporary signing key if one is omitted, so restarting it ends those sessions. Production requires a configured signing key. Public registration always assigns the customer role. An authorized database operator provisions production administrators after verifying the account.
+
+## Checkout and inventory transactions
+
+- Cart writes first lock the caller’s cart row. The unique owner key handles concurrent first writes. Product rows are locked in ascending ID order. Checkout takes shared locks on the products’ categories in ascending ID order so their active flags stay consistent with the purchase.
+- A cart read builds the opaque quote version from the owner, cart revision, product IDs, quantities and unit prices in one database snapshot. Checkout compares that version with the cart under lock and rechecks availability and stock. A 409 response includes the current cart when the shopper needs to review changes.
+- With the cart locked, checkout checks whether the customer’s UUID has already placed an order. A stored fingerprint compares the normalized delivery fields and the submitted quote. A replay returns the same order, including its current status. New checkout creates the Pending order and price snapshots, deducts stock, increments the cart revision and clears the cart in one commit. A database failure rolls back all of those writes.
+- Cancellation locks the owner-scoped order for customers, or the requested order for administrators. Pending orders can be cancelled by either. Only administrators can cancel Confirmed orders or advance Pending → Confirmed → Shipped → Delivered. Cancellation locks all affected products in ascending ID order and restores their stock in the transaction that sets Cancelled. Replays return Cancelled without a second stock change. Delivered and Cancelled are terminal.
 
 ## Deployment
 

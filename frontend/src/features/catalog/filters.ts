@@ -46,15 +46,12 @@ export function listingPath(state: CatalogState) {
     : "/products";
 }
 
-const pkr = new Intl.NumberFormat("en-PK", { maximumFractionDigits: 2 });
-const pkrWithPaisa = new Intl.NumberFormat("en-PK", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+const pkr = new Intl.NumberFormat("en-PK");
 
 export function formatPkr(price: string) {
-  const amount = Number(price);
-  return `PKR ${(Number.isInteger(amount) ? pkr : pkrWithPaisa).format(amount)}`;
+  const [rupees, paisa = ""] = price.split(".");
+  const fraction = /[1-9]/.test(paisa) ? `.${paisa.padEnd(2, "0")}` : "";
+  return `PKR ${pkr.format(BigInt(rupees))}${fraction}`;
 }
 
 export function vehicleLabel(vehicle: Vehicle) {

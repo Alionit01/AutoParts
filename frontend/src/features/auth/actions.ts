@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { apiRequest, responseJson } from "@/lib/api-server";
 import { isAuthSession, isAuthUser, type FormState } from "./contracts";
-import { authRequest, readToken, responseJson, sessionCookie } from "./server";
+import { shoppingReturnPath } from "./return-path";
+import { readToken, sessionCookie } from "./server";
 
 const unavailable = {
   message: "Account services are temporarily unavailable. Try again.",
@@ -23,7 +25,7 @@ async function authenticate(
   const password = field(form, "password");
   const displayName = field(form, "display_name").trim();
 
-  const response = await authRequest(`auth/${mode}`, {
+  const response = await apiRequest(`auth/${mode}`, {
     method: "POST",
     body:
       mode === "register"
@@ -83,7 +85,10 @@ async function authenticate(
     maxAge: session.expires_in,
     path: "/",
   });
-  redirect(session.user.role === "admin" ? "/admin" : "/account");
+  redirect(
+    shoppingReturnPath(form.get("next")) ??
+      (session.user.role === "admin" ? "/admin" : "/account"),
+  );
 }
 
 export async function signIn(
@@ -103,7 +108,7 @@ export async function register(
 export async function signOut(): Promise<FormState> {
   const token = await readToken();
   if (token) {
-    const response = await authRequest("auth/logout", {
+    const response = await apiRequest("auth/logout", {
       method: "POST",
       token,
     });
@@ -121,7 +126,7 @@ export async function saveProfile(
   const token = await readToken();
   if (!token) redirect("/login");
 
-  const response = await authRequest("auth/me", {
+  const response = await apiRequest("auth/me", {
     method: "PATCH",
     token,
     body: { display_name: field(form, "display_name") },

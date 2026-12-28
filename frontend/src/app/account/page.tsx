@@ -34,11 +34,16 @@ export default async function Account() {
             </div>
           </dl>
           <ProfileForm initialName={viewer.user.display_name} />
-          {viewer.user.role === "admin" && (
-            <Link className="text-link" href="/admin">
-              Administration
+          <nav aria-label="Account" className="commerce-actions">
+            <Link className="text-link" href="/account/orders">
+              Order history
             </Link>
-          )}
+            {viewer.user.role === "admin" && (
+              <Link className="text-link" href="/admin">
+                Administration
+              </Link>
+            )}
+          </nav>
           <SignOutForm />
         </div>
       ) : (

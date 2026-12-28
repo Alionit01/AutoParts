@@ -2,52 +2,13 @@ import "server-only";
 
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { apiInternalUrl } from "@/lib/api";
+import { apiRequest, responseJson } from "@/lib/api-server";
 import { isAuthUser, type AuthUser } from "./contracts";
 
 export const sessionCookie = "autoparts_session";
 
 export async function readToken() {
   return (await cookies()).get(sessionCookie)?.value;
-}
-
-export async function authRequest(
-  path:
-    | "auth/register"
-    | "auth/login"
-    | "auth/me"
-    | "auth/logout"
-    | "admin/access",
-  init: {
-    method?: "POST" | "PATCH";
-    token?: string;
-    body?: Record<string, string>;
-  } = {},
-): Promise<Response | null> {
-  const headers = new Headers();
-  if (init.token) headers.set("Authorization", `Bearer ${init.token}`);
-  if (init.body) headers.set("Content-Type", "application/json");
-
-  try {
-    return await fetch(apiInternalUrl(`/api/v1/${path}`), {
-      method: init.method ?? "GET",
-      headers,
-      body: init.body ? JSON.stringify(init.body) : undefined,
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(5000),
-    });
-  } catch {
-    return null;
-  }
-}
-
-export async function responseJson(response: Response): Promise<unknown> {
-  try {
-    return await response.json();
-  } catch {
-    return null;
-  }
 }
 
 type Viewer =
@@ -59,7 +20,7 @@ export const getViewer = cache(
     const token = await readToken();
     if (!token) return { status: "signed-out" };
 
-    const response = await authRequest(
+    const response = await apiRequest(
       scope === "admin" ? "admin/access" : "auth/me",
       { token },
     );

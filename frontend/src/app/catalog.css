@@ -691,9 +691,6 @@
   .desktop-navigation {
     display: block;
   }
-  .mobile-navigation {
-    display: none;
-  }
   .catalog-title-row {
     grid-template-columns: minmax(0, 1fr) minmax(17rem, 25rem);
   }

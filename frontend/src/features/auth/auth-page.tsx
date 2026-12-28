@@ -2,12 +2,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthForm } from "./auth-form";
+import { authPath, shoppingReturnPath } from "./return-path";
 import { getViewer } from "./server";
 
-export async function AuthPage({ mode }: { mode: "login" | "register" }) {
+export async function AuthPage({
+  mode,
+  searchParams,
+}: {
+  mode: "login" | "register";
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const returnTo = shoppingReturnPath((await searchParams).next);
   const viewer = await getViewer();
   if (viewer.status === "authenticated") {
-    redirect(viewer.user.role === "admin" ? "/admin" : "/account");
+    redirect(
+      returnTo ?? (viewer.user.role === "admin" ? "/admin" : "/account"),
+    );
   }
 
   const creating = mode === "register";
@@ -17,10 +27,13 @@ export async function AuthPage({ mode }: { mode: "login" | "register" }) {
         <h1 id="auth-title" className="account-title">
           {creating ? "Create your account" : "Sign in to AutoParts"}
         </h1>
-        <AuthForm mode={mode} />
+        <AuthForm mode={mode} returnTo={returnTo} />
         <p className="auth-switch">
           {creating ? "Already have an account?" : "New to AutoParts?"}{" "}
-          <Link href={creating ? "/login" : "/register"} className="text-link">
+          <Link
+            href={authPath(creating ? "login" : "register", returnTo)}
+            className="text-link"
+          >
             {creating ? "Sign in" : "Create an account"}
           </Link>
         </p>

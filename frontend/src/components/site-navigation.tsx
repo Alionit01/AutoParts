@@ -6,7 +6,13 @@ import { catalogHref } from "@/features/catalog/filters";
 import { Drawer } from "./drawer";
 import { Wordmark } from "./wordmark";
 
-export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
+export function SiteNavigation({
+  signedIn,
+  cartCount,
+}: {
+  signedIn: boolean;
+  cartCount: number | null;
+}) {
   const path = usePathname();
   const current = useSearchParams();
   const vehicle = current.get("vehicle_id") || undefined;
@@ -29,7 +35,20 @@ export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
     },
   ];
 
-  function navigation() {
+  function cartLink() {
+    return (
+      <Link
+        className="nav-cart-link"
+        href="/cart"
+        aria-current={path === "/cart" ? "page" : undefined}
+      >
+        Cart
+        {cartCount !== null && <span aria-live="polite"> ({cartCount})</span>}
+      </Link>
+    );
+  }
+
+  function navigation(showCart: boolean) {
     return (
       <nav aria-label="Main navigation">
         <ul className="main-nav" role="list">
@@ -46,6 +65,7 @@ export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
               </Link>
             </li>
           ))}
+          {showCart && <li>{cartLink()}</li>}
         </ul>
       </nav>
     );
@@ -54,10 +74,15 @@ export function SiteNavigation({ signedIn }: { signedIn: boolean }) {
   return (
     <div className="layout-shell header-inner">
       <Wordmark href={home} />
-      <div className="desktop-navigation">{navigation()}</div>
-      <Drawer label="Menu" title="Menu" className="mobile-navigation">
-        {navigation()}
-      </Drawer>
+      <div className="desktop-navigation">{navigation(true)}</div>
+      <div className="mobile-navigation">
+        <nav aria-label="Cart" className="main-nav">
+          {cartLink()}
+        </nav>
+        <Drawer label="Menu" title="Menu">
+          {navigation(false)}
+        </Drawer>
+      </div>
     </div>
   );
 }

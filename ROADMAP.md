@@ -9,8 +9,8 @@ Project repository on GitHub. [Alionit01/AutoParts](https://github.com/Alionit01
 | 0. Development foundation | Complete | Proposal, ER diagram, architecture, brand and phase plan reviewed. Local links and palette contrast checks passed. | `610971f` |
 | 1. Local stack | Verified on the native stack | PostgreSQL 16 baseline, FastAPI health and Swagger, pinned Next.js build and Chromium storefront checks passed. | `610971f` |
 | 2. Identity and data | Verified on the native stack | Domain schema, synthetic Pakistani-market fixtures, customer and administrator sessions, responsive account pages and role checks. See verification below. | `phase-2-identity-and-data` |
-| 3. Catalog and fitment | Verified on the native stack | Search, filters, exact vehicle selection, product details, local brand fonts and responsive recovery states. See verification below. | `phase-3-catalog-and-fitment` |
-| 4. Cart and orders | Planned | Build cart, simulated checkout and order history. Verify server totals, private history, historical prices, concurrent stock updates, retry and rollback behavior. | Pending |
+| 3. Catalog and fitment | Verified on the native stack | Search, filters, exact vehicle selection, product details, local brand fonts and responsive recovery states. Pushed to `origin/phase-3-catalog-and-fitment`. | `5146bc3` |
+| 4. Cart and orders | Verified on the native stack | Authenticated cart, server-priced simulated checkout, private order history, customer cancellation and administrator status API. See verification below. | `phase-4-cart-and-orders` |
 | 5. Administration | Planned | Manage products, categories, vehicles, fitments, stock and orders. Verify admin workflows and customer access restrictions. | Pending |
 | 6. Core release | Planned | Run end-to-end, accessibility and responsive checks. Validate Docker images and cloud deployment with persistent PostgreSQL. | Pending |
 | 7. Optional frontend enhancement | Deferred | Evaluate 3D after the core release passes. Check static fallback, reduced motion, mobile performance and navigation. | Pending |
@@ -39,8 +39,21 @@ Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
 - [x] Passed ESLint, Prettier, TypeScript, the frontend unit suite and the Next.js production build with locally bundled Barlow Condensed and Source Sans 3 fonts.
 - [x] Passed 50 seeded Chromium tests at 375, 390, 768, 1024 and 1440 CSS px. Reviewed the [desktop storefront](docs/screenshots/phase-3/desktop-home.jpg), [catalog](docs/screenshots/phase-3/desktop-catalog.jpg), [product detail](docs/screenshots/phase-3/desktop-product.jpg), [mobile storefront](docs/screenshots/phase-3/mobile-home.jpg) and [mobile filters](docs/screenshots/phase-3/mobile-filters.jpg).
 
+## Phase 4 verification
+
+- [x] Applied `0003_checkout` on disposable PostgreSQL 16, downgraded to Phase 2 and upgraded again. Alembic found no schema drift. A separate Phase 2 fixture retained its cart quantity, order address, total and historical unit price when upgraded.
+- [x] Passed Ruff lint and formatting and 28 backend tests. The purchase tests exercised quantity bounds, inactive products and categories, insufficient stock, stale quotes, delivery validation, duplicate checkout, a race for the last unit, forced rollback, ownership, status transitions and concurrent cancellation.
+- [x] Passed ESLint, Prettier, TypeScript, three frontend unit tests, the production build and 60 seeded Chromium tests. Verified purchases, order history, cancellation and recovery at 375, 390, 768, 1024 and 1440 CSS px, with a checkout reflow check at 320 px.
+- [x] Inspected the cart, checkout and confirmation captures below. The checkout captures show an updated quote with the entered delivery details preserved.
+
+| Width | Cart | Checkout | Confirmation |
+| --- | --- | --- | --- |
+| 390 px | [Cart](docs/screenshots/phase-4/mobile-cart.jpg) | [Checkout](docs/screenshots/phase-4/mobile-checkout.jpg) | [Confirmation](docs/screenshots/phase-4/mobile-confirmation.jpg) |
+| 768 px | [Cart](docs/screenshots/phase-4/tablet-cart.jpg) | [Checkout](docs/screenshots/phase-4/tablet-checkout.jpg) | [Confirmation](docs/screenshots/phase-4/tablet-confirmation.jpg) |
+| 1440 px | [Cart](docs/screenshots/phase-4/desktop-cart.jpg) | [Checkout](docs/screenshots/phase-4/desktop-checkout.jpg) | [Confirmation](docs/screenshots/phase-4/desktop-confirmation.jpg) |
+
 ## Remaining verification and decisions
 
 - **Local stack.** Docker Engine is unavailable in this workspace. A container build and live Compose smoke test remain pending.
-- **Phase 4.** Define allowed order status transitions and the stock policy for cancellations.
+- **Shared Cloud Desktop.** Interactive desktop controls were unavailable in this session. Browser checks and screenshot capture used Playwright Chromium against the seeded native stack.
 - **Phase 6.** Confirm the hosting service, database retention and production access controls before provisioning.

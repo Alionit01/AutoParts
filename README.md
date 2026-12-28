@@ -1,6 +1,6 @@
 # AutoParts
 
-AutoParts is a vehicle-fitment parts storefront for the Pakistani market. Browse the catalog, search by part or SKU, or select a make, model, year and variant to see compatible parts. The storefront uses a seeded demonstration catalog alongside the customer and administrator accounts from Phase 2.
+AutoParts is a vehicle-fitment parts storefront for the Pakistani market. Browse the catalog, search by part or SKU, or select a make, model, year and variant to see compatible parts. Sign in to add parts to your cart, place a simulated cash-on-delivery order in PKR, and view or cancel your pending orders.
 
 ## Start with Docker Compose
 
@@ -22,6 +22,8 @@ docker compose exec backend python -m app.seed
 | Storefront | [localhost:3000](http://localhost:3000) |
 | All parts | [localhost:3000/products](http://localhost:3000/products) |
 | Search | [localhost:3000/search?q=brake](http://localhost:3000/search?q=brake) |
+| Cart and checkout | [Cart](http://localhost:3000/cart), [checkout](http://localhost:3000/checkout) |
+| Order history | [localhost:3000/account/orders](http://localhost:3000/account/orders) |
 | Sign in | [localhost:3000/login](http://localhost:3000/login) |
 | Create an account | [localhost:3000/register](http://localhost:3000/register) |
 | API and database readiness | [localhost:8000/api/v1/health](http://localhost:8000/api/v1/health) |
@@ -95,6 +97,27 @@ The storefront uses an HTTP-only session cookie. Sessions last 30 minutes by def
 
 For production, serve the storefront and API over HTTPS. Set `AUTOPARTS_ENVIRONMENT=production` and provide a private random `AUTOPARTS_JWT_SECRET` of at least 32 bytes to every API process. Keep `AUTH_COOKIE_SECURE` enabled in Next.js. Demo accounts are disabled in production. To provision a production administrator, an authorized database operator promotes an independently verified, non-demo account by user ID. `AUTOPARTS_CORS_ORIGINS` lists allowed browser origins as JSON. Set `AUTOPARTS_DOCS_ENABLED=false` to disable Swagger and OpenAPI routes.
 
+## Cart, checkout and orders
+
+Use a signed-in account to shop. For a seeded purchase, search for `DEMO-TY-YAR-END`, add the part, open the cart, and enter a recipient name, phone number, street address and city at checkout. The checkout summary uses server prices and quantities. Select **Place demo order** to create a Pending order using **Simulated cash on delivery**. Order history shows the prices and totals from checkout.
+
+| Protected endpoint under `/api/v1` | Use |
+| --- | --- |
+| `GET /cart` | Read the caller’s cart, line prices and subtotals, total, unit count and opaque `quote_version`. Unavailable lines include an issue and can be removed. |
+| `POST /cart/items` | Add `quantity` units to the line identified by `product_id`. |
+| `PATCH /cart/items/{product_id}` | Set the line to an absolute `quantity`. |
+| `DELETE /cart/items/{product_id}` | Remove the line. |
+| `POST /checkout` | Send a UUID `idempotency_key`, the last reviewed `quote_version`, `recipient_name`, `phone`, `address` and `city`. |
+| `GET /orders`, `GET /orders/{order_id}` | List and view the caller’s orders. |
+| `POST /orders/{order_id}/cancel` | Cancel the caller’s Pending order. |
+| `PATCH /admin/orders/{order_id}/status` | Administrator-only status update. Send a `status` string. |
+
+Quantities must be JSON integers from 1 to 99, subject to stock. Cart mutations return the updated cart. Checkout returns 201 for a new order and 200 when replaying the same key and normalized request. A changed quote or unavailable stock returns 409 with the current cart. Using a successful key with different input also returns 409. Orders belonging to someone else return 404 on customer endpoints.
+
+Administrators can advance Pending → Confirmed → Shipped → Delivered and cancel Pending or Confirmed orders. Cancellation restores inventory once, and repeated cancellation returns the already Cancelled order. Delivered and Cancelled orders are terminal.
+
+Purchase screenshots are available for [mobile](docs/screenshots/phase-4/mobile-cart.jpg), [tablet](docs/screenshots/phase-4/tablet-checkout.jpg) and [desktop](docs/screenshots/phase-4/desktop-confirmation.jpg). [Full screenshot set](docs/screenshots/phase-4/)
+
 ## Verification
 
 Use a separate, disposable PostgreSQL database for integration tests. From `backend/` with the virtual environment active, set `AUTOPARTS_TEST_DATABASE_URL` to its connection URL, then run the checks.
@@ -119,7 +142,7 @@ npx --no-install playwright install chromium
 npm run test:browser
 ```
 
-Playwright covers catalog search, pagination, sorting, filters, category and product navigation, exact fitment, loading and recovery states, and the Phase 2 account flows. It runs at 375, 390, 768, 1024 and 1440 CSS px. CI also checks the Alembic downgrade and re-upgrade on a fresh PostgreSQL database. [CI workflow](.github/workflows/phase-one.yml)
+Playwright covers account and catalog flows, a seeded purchase, changed quote and delivery validation recovery, order history and cancellation. It runs at 375, 390, 768, 1024 and 1440 CSS px. Set `AUTOPARTS_SCREENSHOT_DIR` to an absolute directory to save purchase screenshots from the 390, 768 and 1440 px projects. CI also checks the Alembic downgrade and re-upgrade on a fresh PostgreSQL database. [CI workflow](.github/workflows/phase-one.yml)
 
 ## Project references
 

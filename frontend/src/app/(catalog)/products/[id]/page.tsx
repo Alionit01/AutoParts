@@ -18,6 +18,7 @@ import {
   type SearchParams,
 } from "@/features/catalog/filters";
 import { VehicleSelector } from "@/features/catalog/vehicle-selector";
+import { AddToCart } from "@/features/commerce/cart-forms";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -135,6 +136,11 @@ export default async function ProductDetails({ params, searchParams }: Props) {
               Check vehicle fitment
             </a>
           </section>
+          <AddToCart
+            productId={product.id}
+            path={catalogHref(path, state)}
+            available={product.stock > 0}
+          />
           <dl className="part-specs">
             <div>
               <dt>SKU</dt>
