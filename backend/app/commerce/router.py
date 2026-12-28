@@ -1,27 +1,22 @@
-from typing import Annotated
+from fastapi import APIRouter, Response
 
-from fastapi import APIRouter, Depends, Response
-
-from app.auth.router import CurrentUser, Database, require_admin
+from app.auth.router import CurrentUser, Database
 from app.auth.schemas import AuthError
 from app.catalog.schemas import RecordID
 from app.commerce import cart, orders
 from app.commerce.schemas import (
     AddCartItem,
     CartResponse,
-    ChangeOrderStatus,
     ChangeQuantity,
     CheckoutConflict,
     CheckoutRequest,
     OrderDetail,
     OrderSummary,
 )
-from app.models import User
 
 router = APIRouter(responses={401: {"model": AuthError}})
 cart_router = APIRouter(prefix="/cart", tags=["cart"])
 orders_router = APIRouter(prefix="/orders", tags=["orders"])
-AdminUser = Annotated[User, Depends(require_admin)]
 mutation_errors = {404: {"model": AuthError}, 409: {"model": AuthError}}
 
 
@@ -75,17 +70,6 @@ async def get_order(order_id: RecordID, user: CurrentUser, db: Database) -> Orde
 @orders_router.post("/{order_id}/cancel", responses=mutation_errors)
 async def cancel_order(order_id: RecordID, user: CurrentUser, db: Database) -> OrderDetail:
     return await orders.change_status(db, order_id, "cancelled", owner_id=user.id)
-
-
-@router.patch(
-    "/admin/orders/{order_id}/status",
-    tags=["admin"],
-    responses={**mutation_errors, 403: {"model": AuthError}},
-)
-async def update_order_status(
-    order_id: RecordID, data: ChangeOrderStatus, _admin: AdminUser, db: Database
-) -> OrderDetail:
-    return await orders.change_status(db, order_id, data.status)
 
 
 router.include_router(cart_router)

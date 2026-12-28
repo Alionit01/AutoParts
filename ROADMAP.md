@@ -10,8 +10,8 @@ Project repository on GitHub. [Alionit01/AutoParts](https://github.com/Alionit01
 | 1. Local stack | Verified on the native stack | PostgreSQL 16 baseline, FastAPI health and Swagger, pinned Next.js build and Chromium storefront checks passed. | `610971f` |
 | 2. Identity and data | Verified on the native stack | Domain schema, synthetic Pakistani-market fixtures, customer and administrator sessions, responsive account pages and role checks. See verification below. | `phase-2-identity-and-data` |
 | 3. Catalog and fitment | Verified on the native stack | Search, filters, exact vehicle selection, product details, local brand fonts and responsive recovery states. Pushed to `origin/phase-3-catalog-and-fitment`. | `5146bc3` |
-| 4. Cart and orders | Verified on the native stack | Authenticated cart, server-priced simulated checkout, private order history, customer cancellation and administrator status API. See verification below. | `phase-4-cart-and-orders` |
-| 5. Administration | Planned | Manage products, categories, vehicles, fitments, stock and orders. Verify admin workflows and customer access restrictions. | Pending |
+| 4. Cart and orders | Verified on the native stack | Authenticated cart, server-priced simulated checkout, private order history, customer cancellation and administrator status API. Merged into `origin/main`. | `77f117d` |
+| 5. Administration | Verified on the native stack | Product and category management, vehicle fitments, stock updates and order fulfillment. Verified administrator permissions and customer denial. | `phase-5-administration` |
 | 6. Core release | Planned | Run end-to-end, accessibility and responsive checks. Validate Docker images and cloud deployment with persistent PostgreSQL. | Pending |
 | 7. Optional frontend enhancement | Deferred | Evaluate 3D after the core release passes. Check static fallback, reduced motion, mobile performance and navigation. | Pending |
 
@@ -51,6 +51,14 @@ Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
 | 390 px | [Cart](docs/screenshots/phase-4/mobile-cart.jpg) | [Checkout](docs/screenshots/phase-4/mobile-checkout.jpg) | [Confirmation](docs/screenshots/phase-4/mobile-confirmation.jpg) |
 | 768 px | [Cart](docs/screenshots/phase-4/tablet-cart.jpg) | [Checkout](docs/screenshots/phase-4/tablet-checkout.jpg) | [Confirmation](docs/screenshots/phase-4/tablet-confirmation.jpg) |
 | 1440 px | [Cart](docs/screenshots/phase-4/desktop-cart.jpg) | [Checkout](docs/screenshots/phase-4/desktop-checkout.jpg) | [Confirmation](docs/screenshots/phase-4/desktop-confirmation.jpg) |
+
+## Phase 5 verification
+
+- [x] Applied the existing migrations to fresh disposable PostgreSQL 16 databases. Alembic found no schema drift. Ruff lint and formatting and all 32 backend tests passed.
+- [x] Verified API role enforcement for every administration route, duplicate and invalid catalog inputs, deactivation and reactivation, exact fitment assignment, guarded vehicle deletion, competing stock edits and cancellation stock restoration.
+- [x] Passed ESLint, Prettier, TypeScript, three frontend unit tests and the production build.
+- [x] Passed all ten administration journeys across 375, 390, 768, 1024 and 1440 CSS px, including the 320 px product-editor reflow check. The full Chromium run passed 69 of 70 checks. The 1024 px catalog sort URL assertion timed out during the parallel run and passed twice in isolation on the same build.
+- [x] Reviewed the product editor and order fulfillment screens at [390 px](docs/screenshots/phase-5/mobile-product.jpg) and [1440 px](docs/screenshots/phase-5/desktop-product.jpg). [Mobile order](docs/screenshots/phase-5/mobile-order.jpg), [desktop order](docs/screenshots/phase-5/desktop-order.jpg)
 
 ## Remaining verification and decisions
 

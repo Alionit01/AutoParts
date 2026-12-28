@@ -24,6 +24,7 @@ docker compose exec backend python -m app.seed
 | Search | [localhost:3000/search?q=brake](http://localhost:3000/search?q=brake) |
 | Cart and checkout | [Cart](http://localhost:3000/cart), [checkout](http://localhost:3000/checkout) |
 | Order history | [localhost:3000/account/orders](http://localhost:3000/account/orders) |
+| Administration | [localhost:3000/admin](http://localhost:3000/admin) |
 | Sign in | [localhost:3000/login](http://localhost:3000/login) |
 | Create an account | [localhost:3000/register](http://localhost:3000/register) |
 | API and database readiness | [localhost:8000/api/v1/health](http://localhost:8000/api/v1/health) |
@@ -118,6 +119,23 @@ Administrators can advance Pending → Confirmed → Shipped → Delivered and c
 
 Purchase screenshots are available for [mobile](docs/screenshots/phase-4/mobile-cart.jpg), [tablet](docs/screenshots/phase-4/tablet-checkout.jpg) and [desktop](docs/screenshots/phase-4/desktop-confirmation.jpg). [Full screenshot set](docs/screenshots/phase-4/)
 
+## Administration
+
+Sign in with the development administrator account and open **Administration**. Use **Products** to edit part details, set available stock, change visibility and assign vehicle fitments. Use **Categories** and **Vehicles** to maintain the records used by the storefront. Use **Orders** to filter by status or order number, view delivery details and apply the permitted status changes.
+
+| Administrator endpoint under `/api/v1/admin` | Use |
+| --- | --- |
+| `GET /products`, `POST /products` | Search all products, including inactive records, or create a listing with initial stock. |
+| `GET /products/{id}`, `PUT /products/{id}` | View or save part details. The edit form accepts an optional illustration path under `/catalog/`. |
+| `PATCH /products/{id}/stock` | Send an absolute `stock` and the last observed `expected_stock`. A stale quantity returns 409 so the administrator can review the current stock. |
+| `POST /products/{id}/fitments`, `DELETE /products/{id}/fitments/{vehicle_id}` | Assign or remove an exact make, model, year and variant record using its `vehicle_id`. |
+| `GET /categories`, `POST /categories`, `GET /categories/{id}`, `PUT /categories/{id}` | List, create, view or rename a category. |
+| `PATCH /products/{id}/availability`, `PATCH /categories/{id}/availability` | Set `is_active` to control storefront visibility. |
+| `GET /vehicles`, `POST /vehicles`, `GET /vehicles/{id}`, `PUT /vehicles/{id}`, `DELETE /vehicles/{id}` | Search, create, view, edit or delete an unused vehicle. Remove its fitments before deleting it. |
+| `GET /orders`, `GET /orders/{id}`, `PATCH /orders/{id}/status` | List orders across customers, review details and manage fulfillment. |
+
+The product, vehicle and order lists support `page` and `page_size`. Product and vehicle searches use `q`. Order filters use `status` and `order_id`. Duplicate SKUs, category names and exact vehicle records return 409. The API returns 401 when a session is missing or expired and 403 when a signed-in customer requests administrator access.
+
 ## Verification
 
 Use a separate, disposable PostgreSQL database for integration tests. From `backend/` with the virtual environment active, set `AUTOPARTS_TEST_DATABASE_URL` to its connection URL, then run the checks.
@@ -142,7 +160,7 @@ npx --no-install playwright install chromium
 npm run test:browser
 ```
 
-Playwright covers account and catalog flows, a seeded purchase, changed quote and delivery validation recovery, order history and cancellation. It runs at 375, 390, 768, 1024 and 1440 CSS px. Set `AUTOPARTS_SCREENSHOT_DIR` to an absolute directory to save purchase screenshots from the 390, 768 and 1440 px projects. CI also checks the Alembic downgrade and re-upgrade on a fresh PostgreSQL database. [CI workflow](.github/workflows/phase-one.yml)
+Playwright covers account and catalog flows, a seeded purchase, changed quote and delivery validation recovery, order cancellation, administrator catalog and inventory changes, and order fulfillment. It runs at 375, 390, 768, 1024 and 1440 CSS px. Set `AUTOPARTS_SCREENSHOT_DIR` to save purchase screenshots from the 390, 768 and 1440 px projects or `AUTOPARTS_ADMIN_SCREENSHOT_DIR` to save administrator screenshots from the 390 and 1440 px projects. Use absolute paths. CI also checks the Alembic downgrade and re-upgrade on a fresh PostgreSQL database. [CI workflow](.github/workflows/phase-one.yml)
 
 ## Project references
 
