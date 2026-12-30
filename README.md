@@ -162,6 +162,33 @@ npm run test:browser
 
 Playwright covers account and catalog flows, a seeded purchase, changed quote and delivery validation recovery, order cancellation, administrator catalog and inventory changes, and order fulfillment. It runs at 375, 390, 768, 1024 and 1440 CSS px. Set `AUTOPARTS_SCREENSHOT_DIR` to save purchase screenshots from the 390, 768 and 1440 px projects or `AUTOPARTS_ADMIN_SCREENSHOT_DIR` to save administrator screenshots from the 390 and 1440 px projects. Use absolute paths. CI also checks the Alembic downgrade and re-upgrade on a fresh PostgreSQL database. [CI workflow](.github/workflows/phase-one.yml)
 
+## Zero-cost deployment
+
+The release blueprint deploys the FastAPI container to a Render Free web service and connects it to Neon PostgreSQL. The Next.js app deploys separately to Vercel with the project root set to `frontend`. No payment provider is configured. Checkout remains simulated cash on delivery.
+
+As checked on 2026-12-30, Render Free web services share 750 instance hours per workspace each month and spin down after 15 idle minutes. Free Render PostgreSQL is limited to 1 GB and expires 30 days after creation, so this deployment uses Neon instead. Neon Free currently includes 1 GB per project, 100 compute hours and 5 GB network transfer per month. Its compute scales to zero after five idle minutes. Neon Free keeps a six-hour restore window, one manual snapshot and no scheduled backups. These limits make it a low-cost demo deployment, not a backup or availability guarantee. [Render Free limits](https://render.com/docs/free), [Neon Free limits and snapshots](https://neon.com/docs/introduction/plans)
+
+Vercel Hobby is free for personal, non-commercial use. Its current monthly allowances include 100 GB fast transfer, one million function invocations and 4 CPU-hours. It can pause features after usage caps. Use this plan only while AutoParts remains a non-commercial demo. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby), [Vercel terms](https://vercel.com/legal/terms)
+
+Configure the services in this order:
+
+1. Create a Neon Free project and copy its pooled connection string. Set `AUTOPARTS_DATABASE_URL` in Render to the Neon URL using the `postgresql://` scheme. The API converts it to SQLAlchemy’s `postgresql+asyncpg` driver, translates `sslmode` to asyncpg TLS, and drops libpq-only `channel_binding`. Neon rejects non-TLS database connections.
+2. Create the Render Blueprint from [`render.yaml`](render.yaml). Set the Neon connection string and the exact Vercel production origin when prompted for `AUTOPARTS_DATABASE_URL` and `AUTOPARTS_CORS_ORIGINS`. Render generates `AUTOPARTS_JWT_SECRET`. The container applies Alembic migrations at startup and binds to Render’s `PORT`.
+3. Import this repository into Vercel with `frontend` as the root directory. Set `API_INTERNAL_URL` and `API_PUBLIC_URL` to the Render HTTPS URL, and set `AUTH_COOKIE_SECURE=true`.
+4. After Vercel assigns the production URL, set Render’s `AUTOPARTS_CORS_ORIGINS` to a JSON array containing only that HTTPS origin.
+5. Register the intended administrator through the storefront and verify the account owner out of band. A trusted Neon operator can then promote that exact account:
+
+   ```sql
+   UPDATE users
+   SET role = 'admin'
+   WHERE email = lower('owner@example.com') AND is_demo = false
+   RETURNING id, email, role;
+   ```
+
+   Verify that the returned row matches the intended account. Public registration always creates a customer. The demo administrator credentials in this README are disabled in production.
+
+Keep the Neon connection string and signing key in provider-managed secret variables. Do not commit production credentials. The public API disables Swagger and OpenAPI in the Render blueprint. The storefront and API use provider HTTPS, and only the API process receives the database URL. Neon IP allowlisting is not included on its Free plan, so access relies on TLS and the secret database credential; never expose that credential to Vercel or the browser.
+
 ## Project references
 
 - [Architecture](docs/ARCHITECTURE.md)

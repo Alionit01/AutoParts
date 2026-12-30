@@ -12,7 +12,7 @@ Project repository on GitHub. [Alionit01/AutoParts](https://github.com/Alionit01
 | 3. Catalog and fitment | Verified on the native stack | Search, filters, exact vehicle selection, product details, local brand fonts and responsive recovery states. Pushed to `origin/phase-3-catalog-and-fitment`. | `5146bc3` |
 | 4. Cart and orders | Verified on the native stack | Authenticated cart, server-priced simulated checkout, private order history, customer cancellation and administrator status API. Merged into `origin/main`. | `77f117d` |
 | 5. Administration | Verified locally and in CI | Product and category management, vehicle fitments, stock updates and order fulfillment. Verified administrator permissions and customer denial. | `phase-5-administration` |
-| 6. Core release | Planned | Run end-to-end, accessibility and responsive checks. Validate Docker images and cloud deployment with persistent PostgreSQL. | Pending |
+| 6. Core release | In progress | Production Docker images and provider deployment for Next.js, FastAPI and persistent PostgreSQL. Run end-to-end, accessibility and responsive checks. | `phase-6-core-release` |
 | 7. Optional frontend enhancement | Deferred | Evaluate 3D after the core release passes. Check static fallback, reduced motion, mobile performance and navigation. | Pending |
 
 Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
@@ -61,8 +61,26 @@ Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
 - [x] GitHub Actions passed on Ubuntu 24.04 with Playwright 1.57.0, including Compose configuration validation, migrations, 32 backend tests, frontend checks and build, and all 70 Chromium tests. [CI run for `11e64ff`](https://github.com/Alionit01/AutoParts/actions/runs/52292022268)
 - [x] Reviewed the product editor and order fulfillment screens at [390 px](docs/screenshots/phase-5/mobile-product.jpg) and [1440 px](docs/screenshots/phase-5/desktop-product.jpg). [Mobile order](docs/screenshots/phase-5/mobile-order.jpg), [desktop order](docs/screenshots/phase-5/desktop-order.jpg)
 
+## Phase 6 deployment constraints
+
+- Vercel Hobby currently permits personal and non-commercial use. The deployment must remain a demo with simulated cash-on-delivery orders.
+- Render Free web instances sleep after 15 minutes idle. Render Free PostgreSQL expires after 30 days and is excluded from this plan.
+- Neon Free has a 1 GB database limit, 100 compute hours and 5 GB transfer per month, a 6-hour restore window, one manual snapshot and no scheduled backups. The Neon project has no idle-time expiry, but its free backup policy is not sufficient for business records.
+- Neon IP allowlisting is only available on Scale. The Free deployment therefore relies on TLS, a private database URL held only by Render and database role access. Do not use it for sensitive production records.
+- Production configuration uses a generated JWT signing key, provider secret variables, HTTPS, an exact Vercel CORS origin, disabled public API docs, secure session cookies and manual administrator promotion through a trusted Neon database session. Checkout remains simulated and does not collect payments.
+- Provider account credentials are not present in the workspace or GitHub repository secrets. Automated public provisioning and live workflow verification remain blocked until deployment accounts are connected. Do not add paid services to work around free-tier limits.
+
+## Phase 6 verification
+
+- [ ] Build and inspect separate production frontend and backend Docker images on Ubuntu 24.04 CI.
+- [ ] Run backend production configuration checks, including migrations, health, disabled API docs, demo-account denial and customer administrator denial.
+- [ ] Run the full backend and frontend suites and production Chromium journeys at 375, 390, 768, 1024 and 1440 CSS px.
+- [ ] Capture desktop and mobile checkout and administration screenshots from the production frontend image.
+- [ ] Deploy Vercel, Render and Neon services on their verified free tiers, then run public customer and administrator smoke checks.
+- [ ] Record the successful Phase 6 commit, CI link, public URLs and screenshots here.
+
 ## Remaining verification and decisions
 
 - **Local stack.** Docker Engine is unavailable in this workspace. A container build and live Compose smoke test remain pending.
 - **Shared Cloud Desktop.** Interactive desktop controls were unavailable in this session. Browser checks and screenshot capture used Playwright Chromium against the seeded native stack.
-- **Phase 6.** Confirm the hosting service, database retention and production access controls before provisioning.
+- **Phase 6.** Finish provider provisioning and public customer and administrator smoke checks after access is connected. Keep Phase 7 deferred.

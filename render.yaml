@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: autoparts-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: AUTOPARTS_DATABASE_URL
+        sync: false
+      - key: AUTOPARTS_ENVIRONMENT
+        value: production
+      - key: AUTOPARTS_DOCS_ENABLED
+        value: "false"
+      - key: AUTOPARTS_JWT_SECRET
+        generateValue: true
+      - key: AUTOPARTS_CORS_ORIGINS
+        sync: false

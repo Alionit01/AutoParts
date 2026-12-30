@@ -10,5 +10,11 @@ COPY app ./app
 COPY migrations ./migrations
 COPY alembic.ini ./
 
+RUN addgroup --system --gid 10001 autoparts \
+    && adduser --system --uid 10001 --ingroup autoparts autoparts \
+    && chown -R autoparts:autoparts /app
+
+USER autoparts
+
 EXPOSE 8000
-CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port \"${PORT:-8000}\""]

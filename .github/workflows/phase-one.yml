@@ -37,6 +37,10 @@ jobs:
           node-version: "22"
       - name: Validate Compose configuration
         run: docker compose --env-file .env.example config --quiet
+      - name: Build production container images
+        run: |
+          docker build --tag autoparts-api:ci --file backend/Dockerfile backend
+          docker build --tag autoparts-web:ci --file frontend/Dockerfile.release frontend
       - name: Check backend and migrations
         working-directory: backend
         run: |
@@ -60,10 +64,57 @@ jobs:
           npm test
           npm run build
           npx --no-install playwright install --with-deps chromium
+      - name: Verify production API container configuration
+        run: |
+          docker run --detach --name autoparts-api-release \
+            --publish 18000:18000 \
+            --env PORT=18000 \
+            --env AUTOPARTS_DATABASE_URL \
+            --env AUTOPARTS_ENVIRONMENT=production \
+            --env AUTOPARTS_DOCS_ENABLED=false \
+            --env AUTOPARTS_JWT_SECRET=phase-6-ci-only-signing-key-long-enough \
+            --env 'AUTOPARTS_CORS_ORIGINS=["http://127.0.0.1:3000"]' \
+            autoparts-api:ci
+          trap 'docker logs autoparts-api-release 2>/dev/null || true; docker rm --force autoparts-api-release >/dev/null 2>&1 || true' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:18000/api/v1/health
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:18000/docs)" = 404
+          demo_admin_status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --header 'Content-Type: application/json' \
+            --data '{"email":"admin@autoparts-demo.example.com","password":"AutoPartsDemoAdmin!26"}' \
+            http://127.0.0.1:18000/api/v1/auth/login)
+          test "$demo_admin_status" = 401
+          customer_response=$(curl --fail --silent --show-error \
+            --header 'Content-Type: application/json' \
+            --data "{\"email\":\"phase6-release-${GITHUB_RUN_ID}@example.com\",\"password\":\"Phase 6 CI account password!\",\"display_name\":\"Release check\"}" \
+            http://127.0.0.1:18000/api/v1/auth/register)
+          customer_token=$(printf '%s' "$customer_response" | python -c 'import json, sys; print(json.load(sys.stdin)["access_token"])')
+          admin_status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --header "Authorization: Bearer $customer_token" \
+            http://127.0.0.1:18000/api/v1/admin/products)
+          test "$admin_status" = 403
       - name: Check the live stack in the browser
         run: |
           (cd backend && exec python -m uvicorn app.main:create_app --factory --port 8000) > "$RUNNER_TEMP/autoparts-api.log" 2>&1 &
           api_pid=$!
-          trap 'kill "$api_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/autoparts-api.log"' EXIT
+          docker run --detach --name autoparts-web-release --network host \
+            --env API_INTERNAL_URL=http://127.0.0.1:8000 \
+            --env API_PUBLIC_URL=http://127.0.0.1:8000 \
+            --env AUTH_COOKIE_SECURE=false \
+            --env NEXT_TELEMETRY_DISABLED=1 \
+            autoparts-web:ci
+          trap 'docker logs autoparts-web-release 2>/dev/null || true; docker rm --force autoparts-web-release >/dev/null 2>&1 || true; kill "$api_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/autoparts-api.log"' EXIT
           curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/api/v1/health
-          npm run test:browser --prefix frontend
+          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:3000/
+          mkdir -p "$RUNNER_TEMP/phase-6-screenshots/commerce" "$RUNNER_TEMP/phase-6-screenshots/admin"
+          AUTOPARTS_SCREENSHOT_DIR="$RUNNER_TEMP/phase-6-screenshots/commerce" \
+            AUTOPARTS_ADMIN_SCREENSHOT_DIR="$RUNNER_TEMP/phase-6-screenshots/admin" \
+            PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 \
+            npm run test:browser --prefix frontend
+      - name: Upload Phase 6 browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-6-browser-screenshots
+          path: ${{ runner.temp }}/phase-6-screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
