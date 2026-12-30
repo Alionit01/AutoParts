@@ -67,7 +67,7 @@ jobs:
       - name: Verify production API container configuration
         run: |
           docker run --detach --name autoparts-api-release \
-            --publish 18000:18000 \
+            --network host \
             --env PORT=18000 \
             --env AUTOPARTS_DATABASE_URL \
             --env AUTOPARTS_ENVIRONMENT=production \
