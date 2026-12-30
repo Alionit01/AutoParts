@@ -92,6 +92,7 @@ test("seeded purchase keeps the count, quote and delivery details in sync", asyn
   await expect(phone).toHaveAccessibleDescription(/Pakistani phone number/);
   await expect(name).toHaveValue("Ayesha Malik");
   await phone.fill("0300-1234567");
+  await capture(page, testInfo.project.name, "checkout");
 
   const secondTab = await context.newPage();
   await secondTab.goto("/cart");
@@ -121,7 +122,7 @@ test("seeded purchase keeps the count, quote and delivery details in sync", asyn
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
-  await capture(page, testInfo.project.name, "checkout");
+  await capture(page, testInfo.project.name, "checkout-updated-quote");
   await place.click();
   await expect(page).toHaveURL(/\/account\/orders\/\d+\/confirmation$/);
   await expect(
