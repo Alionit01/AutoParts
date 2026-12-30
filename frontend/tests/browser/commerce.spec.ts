@@ -68,6 +68,7 @@ test("seeded purchase keeps the count, quote and delivery details in sync", asyn
   await expect(
     page.getByRole("heading", { name: "Checkout", exact: true }),
   ).toBeVisible();
+  await capture(page, testInfo.project.name, "checkout");
   if (testInfo.project.name === "390px") {
     await page.setViewportSize({ width: 320, height: 900 });
     expect(
@@ -92,7 +93,6 @@ test("seeded purchase keeps the count, quote and delivery details in sync", asyn
   await expect(phone).toHaveAccessibleDescription(/Pakistani phone number/);
   await expect(name).toHaveValue("Ayesha Malik");
   await phone.fill("0300-1234567");
-  await capture(page, testInfo.project.name, "checkout");
 
   const secondTab = await context.newPage();
   await secondTab.goto("/cart");
