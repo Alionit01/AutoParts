@@ -112,7 +112,7 @@ jobs:
             npm run test:browser --prefix frontend
       - name: Upload Phase 6 browser screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: phase-6-browser-screenshots
           path: ${{ runner.temp }}/phase-6-screenshots/
