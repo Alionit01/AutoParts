@@ -12,7 +12,7 @@ Project repository on GitHub. [Alionit01/AutoParts](https://github.com/Alionit01
 | 3. Catalog and fitment | Verified on the native stack | Search, filters, exact vehicle selection, product details, local brand fonts and responsive recovery states. Pushed to `origin/phase-3-catalog-and-fitment`. | `5146bc3` |
 | 4. Cart and orders | Verified on the native stack | Authenticated cart, server-priced simulated checkout, private order history, customer cancellation and administrator status API. Merged into `origin/main`. | `77f117d` |
 | 5. Administration | Verified locally and in CI | Product and category management, vehicle fitments, stock updates and order fulfillment. Verified administrator permissions and customer denial. | `phase-5-administration` |
-| 6. Core release | In progress | Production Docker images and provider deployment for Next.js, FastAPI and persistent PostgreSQL. Run end-to-end, accessibility and responsive checks. | `phase-6-core-release` |
+| 6. Core release | In progress | Production images and CI acceptance checks pass. Public provider deployment and smoke checks are pending account access. | `b135dee`–`9911ceb` |
 | 7. Optional frontend enhancement | Deferred | Evaluate 3D after the core release passes. Check static fallback, reduced motion, mobile performance and navigation. | Pending |
 
 Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
@@ -72,15 +72,25 @@ Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
 
 ## Phase 6 verification
 
-- [ ] Build and inspect separate production frontend and backend Docker images on Ubuntu 24.04 CI.
-- [ ] Run backend production configuration checks, including migrations, health, disabled API docs, demo-account denial and customer administrator denial.
-- [ ] Run the full backend and frontend suites and production Chromium journeys at 375, 390, 768, 1024 and 1440 CSS px.
-- [ ] Capture desktop and mobile checkout and administration screenshots from the production frontend image.
+- [x] Built separate production frontend and backend Docker images on Ubuntu 24.04 CI.
+- [x] Ran backend production configuration checks, including migrations, health, disabled API docs, demo-account denial and customer administrator denial.
+- [x] Passed 34 backend tests, frontend lint/format/type/unit checks, the production build and all 70 Chromium checks at 375, 390, 768, 1024 and 1440 CSS px. [Final Phase 6 CI run](https://github.com/Alionit01/AutoParts/actions/runs/52786101344)
+- [x] Captured the clean checkout screen, updated-quote recovery, order confirmation and administration screens from the production frontend image.
 - [ ] Deploy Vercel, Render and Neon services on their verified free tiers, then run public customer and administrator smoke checks.
-- [ ] Record the successful Phase 6 commit, CI link, public URLs and screenshots here.
+- [x] Recorded Phase 6 commits `b135dee` through `9911ceb` and final CI evidence. Public URLs remain pending provider account access.
+
+| Width | Cart | Checkout | Confirmation |
+| --- | --- | --- | --- |
+| 390 px | [Cart](docs/screenshots/phase-6/commerce/mobile-cart.jpg) | [Checkout](docs/screenshots/phase-6/commerce/mobile-checkout.jpg) | [Confirmation](docs/screenshots/phase-6/commerce/mobile-confirmation.jpg) |
+| 768 px | [Cart](docs/screenshots/phase-6/commerce/tablet-cart.jpg) | [Checkout](docs/screenshots/phase-6/commerce/tablet-checkout.jpg) | [Confirmation](docs/screenshots/phase-6/commerce/tablet-confirmation.jpg) |
+| 1440 px | [Cart](docs/screenshots/phase-6/commerce/desktop-cart.jpg) | [Checkout](docs/screenshots/phase-6/commerce/desktop-checkout.jpg) | [Confirmation](docs/screenshots/phase-6/commerce/desktop-confirmation.jpg) |
+
+Administration screenshots: [mobile product editor](docs/screenshots/phase-6/admin/mobile-product.jpg), [desktop product editor](docs/screenshots/phase-6/admin/desktop-product.jpg), [mobile order](docs/screenshots/phase-6/admin/mobile-order.jpg) and [desktop order](docs/screenshots/phase-6/admin/desktop-order.jpg).
+
+Updated-quote recovery: [mobile](docs/screenshots/phase-6/commerce/mobile-checkout-updated-quote.jpg), [tablet](docs/screenshots/phase-6/commerce/tablet-checkout-updated-quote.jpg) and [desktop](docs/screenshots/phase-6/commerce/desktop-checkout-updated-quote.jpg).
 
 ## Remaining verification and decisions
 
-- **Local stack.** Docker Engine is unavailable in this workspace. A container build and live Compose smoke test remain pending.
+- **Local stack.** Docker Engine is unavailable in this workspace. Production image builds and the browser stack were verified in GitHub Actions instead.
 - **Shared Cloud Desktop.** Interactive desktop controls were unavailable in this session. Browser checks and screenshot capture used Playwright Chromium against the seeded native stack.
-- **Phase 6.** Finish provider provisioning and public customer and administrator smoke checks after access is connected. Keep Phase 7 deferred.
+- **Phase 6.** Finish provider provisioning and public customer and administrator smoke checks after provider account access is connected. Keep Phase 7 deferred.
