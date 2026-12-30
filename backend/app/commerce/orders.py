@@ -23,6 +23,15 @@ next_status: dict[OrderStatus, OrderStatus] = {
     "confirmed": "shipped",
     "shipped": "delivered",
 }
+admin_cancellable = ("pending", "confirmed")
+
+
+def admin_transitions(status: OrderStatus) -> list[OrderStatus]:
+    transition = next_status.get(status)
+    targets = [transition] if transition is not None else []
+    if status in admin_cancellable:
+        targets.append("cancelled")
+    return targets
 
 
 def order_detail(order: Order) -> OrderDetail:
@@ -144,7 +153,7 @@ async def change_status(
             result = order_detail(order)
             await db.commit()
             return result
-        allowed = ("pending",) if owner_id is not None else ("pending", "confirmed")
+        allowed = ("pending",) if owner_id is not None else admin_cancellable
         if order.status not in allowed:
             raise HTTPException(409, "This order can no longer be cancelled.")
         products = await lock_products(db, [item.product_id for item in order.items])

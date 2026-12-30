@@ -5,9 +5,9 @@ import { apiInternalUrl } from "./api";
 export async function apiRequest(
   path: string,
   init: {
-    method?: "POST" | "PATCH" | "DELETE";
+    method?: "POST" | "PUT" | "PATCH" | "DELETE";
     token?: string;
-    body?: Record<string, string | number>;
+    body?: Record<string, string | number | boolean | null>;
   } = {},
 ): Promise<Response | null> {
   const headers = new Headers();

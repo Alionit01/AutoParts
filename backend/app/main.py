@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette.middleware.base import RequestResponseEndpoint
 
+from app.admin.router import router as administration_router
 from app.api.health import router as health_router
 from app.auth.router import admin_router
 from app.auth.router import router as auth_router
@@ -34,7 +35,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="AutoParts API",
-        version="0.4.0",
+        version="0.5.0",
         description="REST API for the AutoParts vehicle-fitment storefront.",
         docs_url="/docs" if config.docs_enabled else None,
         openapi_url="/openapi.json" if config.docs_enabled else None,
@@ -47,7 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[str(origin).rstrip("/") for origin in config.cors_origins],
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization"],
     )
 
@@ -63,4 +64,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health_router, prefix="/api/v1")
     app.include_router(auth_router, prefix="/api/v1")
     app.include_router(admin_router, prefix="/api/v1")
+    app.include_router(administration_router, prefix="/api/v1")
     return app

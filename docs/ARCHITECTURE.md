@@ -38,6 +38,7 @@ The deterministic development seed stores original listings with a demo flag and
 - **Catalog.** Next.js reads public catalog endpoints on the server. Browser controls carry search, filters and the selected vehicle ID in the URL. FastAPI validates those inputs and queries active products and categories in PostgreSQL.
 - **Access.** Registration creates a customer and starts a session. `/auth/me` derives the user from the authenticated session, and profile updates accept only the caller’s display name. Cart and customer order queries use the authenticated owner. The API checks the current database role for administrator status changes.
 - **Purchase.** The Next.js server forwards the session token and uses uncached API reads for the cart count, checkout summary and order views. Server Actions submit mutations and refresh the affected views. FastAPI calculates prices and applies stock, ownership and status rules. [Purchase API](../README.md#cart-checkout-and-orders)
+- **Administration.** The Next.js administration layout gates the workspace and renders search, edit and fulfillment views from uncached API responses. FastAPI checks the live administrator role on every administration endpoint, including reads for inactive catalog records and order delivery details. [Administration API](../README.md#administration)
 
 ## Catalog contract
 
@@ -61,6 +62,13 @@ Only development mode can run the seed or authenticate its demo users. In develo
 - A cart read builds the opaque quote version from the owner, cart revision, product IDs, quantities and unit prices in one database snapshot. Checkout compares that version with the cart under lock and rechecks availability and stock. A 409 response includes the current cart when the shopper needs to review changes.
 - With the cart locked, checkout checks whether the customer’s UUID has already placed an order. A stored fingerprint compares the normalized delivery fields and the submitted quote. A replay returns the same order, including its current status. New checkout creates the Pending order and price snapshots, deducts stock, increments the cart revision and clears the cart in one commit. A database failure rolls back all of those writes.
 - Cancellation locks the owner-scoped order for customers, or the requested order for administrators. Pending orders can be cancelled by either. Only administrators can cancel Confirmed orders or advance Pending → Confirmed → Shipped → Delivered. Cancellation locks all affected products in ascending ID order and restores their stock in the transaction that sets Cancelled. Replays return Cancelled without a second stock change. Delivered and Cancelled are terminal.
+
+## Administration and catalog integrity
+
+- Product and category visibility use their active flags. Deactivating a category hides its products on public catalog routes and makes their cart lines unavailable. Order history keeps the product references and checkout price snapshots.
+- Product stock changes lock the same row used by checkout and cancellation. The API compares the last observed quantity with the locked value to prevent overwriting intervening purchases, cancellations and other stock edits. The upper bound leaves capacity for units that could return from Pending or Confirmed orders.
+- PostgreSQL uniqueness constraints enforce product SKUs, category names and exact vehicle identities. Fitment writes use the unique product and vehicle pair. Vehicle deletion locks the vehicle and rejects it while fitments still reference it.
+- The administrator order queue supports page, order number and status filters. The detail response provides the actions allowed for the current status, and the status mutation revalidates the action under the order lock before updating the order or restoring stock.
 
 ## Deployment
 
