@@ -2,6 +2,18 @@
 
 AutoParts is a vehicle-fitment parts storefront for the Pakistani market. Browse the catalog, search by part or SKU, or select a make, model, year and variant to see compatible parts. Sign in to add parts to your cart, place a simulated cash-on-delivery order in PKR, and view or cancel your pending orders.
 
+[Live storefront](https://autoparts-storefront-sigma.vercel.app) · [API readiness](https://autoparts-api-sigma.vercel.app/api/v1/health) · [Five-minute demo](docs/DEMO.md) · [Final screenshots](docs/screenshots/final/README.md)
+
+## Architecture and technology stack
+
+| Tier | Stack | Responsibilities |
+| --- | --- | --- |
+| Presentation | Next.js 16 App Router, React 19, TypeScript and Tailwind CSS 4 | Renders the storefront and administrator UI, keeps the session in an HttpOnly cookie, and calls FastAPI over REST. The desktop home page loads Three.js and React Three Fiber on request. |
+| Application | Python 3.12, FastAPI, Pydantic and SQLAlchemy with asyncpg | Validates requests, enforces roles and order ownership, and coordinates checkout, stock and fulfillment transactions. |
+| Data | PostgreSQL 16 for local development and CI, Neon PostgreSQL for the live demo, Alembic for schema migrations | Stores the catalog, exact vehicle fitments, accounts, inventory and orders. FastAPI is the only web service with database access. |
+
+Docker Compose runs all three tiers locally. The deployed storefront and API run as separate Vercel Hobby projects with Neon Free PostgreSQL. GitHub Actions runs the backend, frontend and Playwright suites. [Architecture details](docs/ARCHITECTURE.md)
+
 ## Start with Docker Compose
 
 With Docker and the Compose plugin installed, run these commands from the repository root.
@@ -34,15 +46,23 @@ Compose applies Alembic migrations before starting FastAPI. Both web ports bind 
 
 ## Run without Docker
 
-Use Python 3.12, Node.js 22 with npm, and PostgreSQL 16. Create a local database and role. Set `AUTOPARTS_DATABASE_URL` in `backend/.env` to match and URL-encode reserved characters in the password.
+Use Python 3.12, Node.js 22 with npm, and PostgreSQL 16. From an authorized local PostgreSQL account, create a role and a database.
+
+```sh
+createuser --pwprompt autoparts
+createdb --owner autoparts autoparts
+```
+
+Set `AUTOPARTS_DATABASE_URL` in `backend/.env` to the local connection URL, using the role password you entered. URL-encode reserved characters in the password.
 
 Start the backend in one terminal.
 
 ```sh
 cd backend
 cp -n .env.example .env
-python3 -m venv .venv
+python3.12 -m venv .venv
 . .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
 alembic upgrade head
 python -m app.seed
@@ -205,4 +225,6 @@ Use the existing `AutoParts` Neon project and its `production` branch. Both Verc
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Design system](docs/DESIGN.md)
+- [Demonstration guide](docs/DEMO.md)
+- [Final screenshots](docs/screenshots/final/README.md)
 - [Roadmap and verification](ROADMAP.md)
