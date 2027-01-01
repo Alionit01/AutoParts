@@ -78,4 +78,6 @@ The zero-cost demo uses separate Vercel Hobby projects for Next.js and FastAPI, 
 
 Next.js calls FastAPI over HTTPS from server-side code. The API owns the private database URL, JWT signing key, exact storefront CORS origin, and production authorization rules. Production disables API documentation and uses Secure, HttpOnly session cookies on the storefront. A trusted Neon operator promotes a verified registered account to administrator. Checkout simulates cash on delivery.
 
+The Next.js homepage renders the workshop photo on the server. An opt-in client component imports Three.js and React Three Fiber only after the visitor requests the rotor preview. It renders on demand as the visible frame scrolls, caps canvas pixel density, and releases the canvas when the visitor returns to the photograph. The rotor geometry is generated locally in the browser.
+
 Vercel Hobby supports personal, non-commercial use. Neon Free scales compute to zero, applies monthly usage caps and retains six hours of restore history. Neon IP allowlisting is a Scale feature. [Deployment runbook](../README.md#zero-cost-deployment), [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Neon plans](https://neon.com/docs/introduction/plans)

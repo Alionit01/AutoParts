@@ -13,9 +13,7 @@ Project repository on GitHub. [Alionit01/AutoParts](https://github.com/Alionit01
 | 4. Cart and orders | Verified on the native stack | Authenticated cart, server-priced simulated checkout, private order history, customer cancellation and administrator status API. Merged into `origin/main`. | `77f117d` |
 | 5. Administration | Verified locally and in CI | Product and category management, vehicle fitments, stock updates and order fulfillment. Verified administrator permissions and customer denial. | `phase-5-administration` |
 | 6. Core release | Verified | Vercel Hobby storefront and API are live on Neon Free. Public customer, administrator and security checks passed. | [PR #4](https://github.com/Alionit01/AutoParts/pull/4) |
-| 7. Optional frontend enhancement | Deferred | Evaluate 3D after the core release passes. Check static fallback, reduced motion, mobile performance and navigation. | Pending |
-
-Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
+| 7. Optional frontend enhancement | In progress | Homepage rotor preview with Three.js and React Three Fiber. Verify the static fallback, reduced motion, mobile performance and navigation. | `phase-7-storefront-3d` |
 
 ## Phase 1 verification
 
@@ -90,6 +88,13 @@ Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
 Administration screenshots: [mobile product editor](docs/screenshots/phase-6/admin/mobile-product.jpg), [desktop product editor](docs/screenshots/phase-6/admin/desktop-product.jpg), [mobile order](docs/screenshots/phase-6/admin/mobile-order.jpg) and [desktop order](docs/screenshots/phase-6/admin/desktop-order.jpg).
 
 Updated-quote recovery: [mobile](docs/screenshots/phase-6/commerce/mobile-checkout-updated-quote.jpg), [tablet](docs/screenshots/phase-6/commerce/tablet-checkout-updated-quote.jpg) and [desktop](docs/screenshots/phase-6/commerce/desktop-checkout-updated-quote.jpg).
+
+## Phase 7 verification
+
+- [x] Started `phase-7-storefront-3d` from the Phase 6 merge on `main`, `854d9c9`.
+- [x] Added a desktop-only opt-in rotor preview. The server-rendered workshop photograph is the initial view. Native scroll turns the model, and the user can restore the photograph from the same control.
+- [ ] Verify production bundling, deferred 3D downloads, reduced motion, data-saving and WebGL fallback, plus the catalog and administration regression suite.
+- [ ] Verify and promote the staged storefront on Vercel Hobby. Use the existing FastAPI deployment and Neon Free database.
 
 ## Remaining verification and decisions
 
