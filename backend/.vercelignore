@@ -1,0 +1,5 @@
+# Vercel installs runtime dependencies from requirements.txt.
+# pyproject.toml configures local linting and tests only.
+pyproject.toml
+requirements-dev.txt
+tests/
