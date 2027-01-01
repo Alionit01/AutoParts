@@ -12,7 +12,7 @@ Project repository on GitHub. [Alionit01/AutoParts](https://github.com/Alionit01
 | 3. Catalog and fitment | Verified on the native stack | Search, filters, exact vehicle selection, product details, local brand fonts and responsive recovery states. Pushed to `origin/phase-3-catalog-and-fitment`. | `5146bc3` |
 | 4. Cart and orders | Verified on the native stack | Authenticated cart, server-priced simulated checkout, private order history, customer cancellation and administrator status API. Merged into `origin/main`. | `77f117d` |
 | 5. Administration | Verified locally and in CI | Product and category management, vehicle fitments, stock updates and order fulfillment. Verified administrator permissions and customer denial. | `phase-5-administration` |
-| 6. Core release | In progress | Production images and CI acceptance checks pass. Public provider deployment and smoke checks are pending account access. | `b135dee`–`9911ceb` |
+| 6. Core release | In progress | Vercel Hobby and Neon Free verified. Production schema and synthetic catalog are ready for live release checks. | `phase-6-core-release` |
 | 7. Optional frontend enhancement | Deferred | Evaluate 3D after the core release passes. Check static fallback, reduced motion, mobile performance and navigation. | Pending |
 
 Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
@@ -64,11 +64,9 @@ Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
 ## Phase 6 deployment constraints
 
 - Vercel Hobby currently permits personal and non-commercial use. The deployment must remain a demo with simulated cash-on-delivery orders.
-- Render Free web instances sleep after 15 minutes idle. Render Free PostgreSQL expires after 30 days and is excluded from this plan.
-- Neon Free has a 1 GB database limit, 100 compute hours and 5 GB transfer per month, a 6-hour restore window, one manual snapshot and no scheduled backups. The Neon project has no idle-time expiry, but its free backup policy is not sufficient for business records.
-- Neon IP allowlisting is only available on Scale. The Free deployment therefore relies on TLS, a private database URL held only by Render and database role access. Do not use it for sensitive production records.
-- Production configuration uses a generated JWT signing key, provider secret variables, HTTPS, an exact Vercel CORS origin, disabled public API docs, secure session cookies and manual administrator promotion through a trusted Neon database session. Checkout remains simulated and does not collect payments.
-- Provider account credentials are not present in the workspace or GitHub repository secrets. Automated public provisioning and live workflow verification remain blocked until deployment accounts are connected. Do not add paid services to work around free-tier limits.
+- The storefront and API use separate Vercel Hobby projects. Neon Free applies a 1 GB storage cap, 100 compute unit-hours and 5 GB of transfer per project per month, with a six-hour restore window.
+- Production uses verified TLS for PostgreSQL, a restricted runtime database role and sensitive Vercel variables for the pooled connection and JWT key. The database operator uses a direct connection for Alembic and administrator promotion.
+- The API uses the exact storefront HTTPS origin for CORS and disables public API docs. The storefront uses secure session cookies. Checkout remains simulated.
 
 ## Phase 6 verification
 
@@ -76,8 +74,9 @@ Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
 - [x] Ran backend production configuration checks, including migrations, health, disabled API docs, demo-account denial and customer administrator denial.
 - [x] Passed 34 backend tests, frontend lint/format/type/unit checks, the production build and all 70 Chromium checks at 375, 390, 768, 1024 and 1440 CSS px. [Final Phase 6 CI run](https://github.com/Alionit01/AutoParts/actions/runs/52786101344)
 - [x] Captured the clean checkout screen, updated-quote recovery, order confirmation and administration screens from the production frontend image.
-- [ ] Deploy Vercel, Render and Neon services on their verified free tiers, then run public customer and administrator smoke checks.
-- [x] Recorded Phase 6 commits `b135dee` through `9911ceb` and final CI evidence. Public URLs remain pending provider account access.
+- [x] Verified the authenticated Vercel MCP session, the Hobby team, the Neon CLI connection and the existing Free organization. The Neon CLI required network access outside the default shell sandbox.
+- [x] Applied `0003_checkout` on Neon and ran `alembic check` with no drift. Seeded 120 synthetic products, 72 vehicles and 648 fitments with zero demo accounts.
+- [ ] Verify both Vercel production deployments and run live customer, administration and security checks.
 
 | Width | Cart | Checkout | Confirmation |
 | --- | --- | --- | --- |
@@ -93,4 +92,4 @@ Updated-quote recovery: [mobile](docs/screenshots/phase-6/commerce/mobile-checko
 
 - **Local stack.** Docker Engine is unavailable in this workspace. Production image builds and the browser stack were verified in GitHub Actions instead.
 - **Shared Cloud Desktop.** Interactive desktop controls were unavailable in this session. Browser checks and screenshot capture used Playwright Chromium against the seeded native stack.
-- **Phase 6.** Finish provider provisioning and public customer and administrator smoke checks after provider account access is connected. Keep Phase 7 deferred.
+- **Phase 6.** Finish public customer and administrator smoke checks before merging. Keep Phase 7 deferred.

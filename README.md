@@ -62,7 +62,7 @@ npm run dev -- --hostname 127.0.0.1
 
 The seed creates 120 products in 7 categories, 5 manufacturers, 12 vehicle models, 72 make/model/year/variant combinations and 648 fitments. Toyota, Honda, Suzuki, Hyundai and Kia nameplates reflect the Pakistani market. The parts, part brands, SKUs, descriptions, prices, stock levels and fitment assignments are original synthetic fixtures. Vehicle coverage is illustrative. Use the data for development and demonstrations only. Actual part selection requires a verified fitment source.
 
-`python -m app.seed` requires `AUTOPARTS_ENVIRONMENT=development`. It inserts missing fixtures in one transaction using stable keys and preserves existing rows. Products use `DEMO-` SKUs and an `is_demo` flag. The seed attaches original generated illustrations by part type and fills missing illustration URLs on existing demo records while preserving images already assigned. The two accounts below are for the local demo.
+`python -m app.seed` requires `AUTOPARTS_ENVIRONMENT=development`. Use `python -m app.seed --catalog-only` to load the synthetic catalog in production without the development accounts. The seed inserts missing fixtures in one transaction using stable keys and preserves existing rows. Products use `DEMO-` SKUs and an `is_demo` flag. The seed attaches original generated illustrations by part type and fills missing illustration URLs on existing demo records while preserving images already assigned. The two accounts below are for the local demo.
 
 | Role | Email | Development-only password |
 | --- | --- | --- |
@@ -164,30 +164,40 @@ Playwright covers account and catalog flows, a seeded purchase, changed quote an
 
 ## Zero-cost deployment
 
-The release blueprint deploys the FastAPI container to a Render Free web service and connects it to Neon PostgreSQL. The Next.js app deploys separately to Vercel with the project root set to `frontend`. No payment provider is configured. Checkout remains simulated cash on delivery.
+The non-commercial demo runs as two Vercel Hobby projects backed by Neon Free PostgreSQL. Checkout uses simulated cash on delivery. [Storefront](https://autoparts-storefront-sigma.vercel.app), [API readiness](https://autoparts-api-sigma.vercel.app/api/v1/health)
 
-As checked on 2026-12-30, Render Free web services share 750 instance hours per workspace each month and spin down after 15 idle minutes. Free Render PostgreSQL is limited to 1 GB and expires 30 days after creation, so this deployment uses Neon instead. Neon Free currently includes 1 GB per project, 100 compute hours and 5 GB network transfer per month. Its compute scales to zero after five idle minutes. Neon Free keeps a six-hour restore window, one manual snapshot and no scheduled backups. These limits make it a low-cost demo deployment, not a backup or availability guarantee. [Render Free limits](https://render.com/docs/free), [Neon Free limits and snapshots](https://neon.com/docs/introduction/plans)
+| Vercel project | Source directory | Framework |
+| --- | --- | --- |
+| `autoparts-storefront` | `frontend` | Next.js on Node.js 22 |
+| `autoparts-api` | `backend` | FastAPI on Python 3.12 |
 
-Vercel Hobby is free for personal, non-commercial use. Its current monthly allowances include 100 GB fast transfer, one million function invocations and 4 CPU-hours. It can pause features after usage caps. Use this plan only while AutoParts remains a non-commercial demo. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby), [Vercel terms](https://vercel.com/legal/terms)
+Use the existing `AutoParts` Neon project and its `production` branch. Both Vercel projects use the Cleveland region (`cle1`), where the Neon database is hosted. Neon Free includes 1 GB of storage, 100 compute unit-hours and 5 GB of public transfer per project each month. Its compute scales to zero, and its restore history is six hours. Vercel Hobby usage caps and Neon Free retention apply to the demo. [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Neon plans](https://neon.com/docs/introduction/plans)
 
-Configure the services in this order:
+| Project | Production variable | Value |
+| --- | --- | --- |
+| API | `AUTOPARTS_DATABASE_URL` | Sensitive pooled URL for the restricted runtime role, with `sslmode=verify-full` |
+| API | `AUTOPARTS_JWT_SECRET` | Sensitive random signing key of at least 32 bytes |
+| API | `AUTOPARTS_DATABASE_POOL_ENABLED` | `false`, so Neon handles pooling |
+| API | `AUTOPARTS_ENVIRONMENT` | `production` |
+| API | `AUTOPARTS_DOCS_ENABLED` | `false` |
+| API | `AUTOPARTS_CORS_ORIGINS` | JSON array containing the exact storefront HTTPS origin |
+| Storefront | `API_INTERNAL_URL` | API production HTTPS origin, used by the Next.js server |
+| Storefront | `API_DOCS_ENABLED` | `false` |
+| Storefront | `AUTH_COOKIE_SECURE` | `true` |
 
-1. Create a Neon Free project and copy its pooled connection string. Set `AUTOPARTS_DATABASE_URL` in Render to the Neon URL using the `postgresql://` scheme. The API converts it to SQLAlchemy’s `postgresql+asyncpg` driver, translates `sslmode` to asyncpg TLS, and drops libpq-only `channel_binding`. Neon rejects non-TLS database connections.
-2. Create the Render Blueprint from [`render.yaml`](render.yaml). Set the Neon connection string and the exact Vercel production origin when prompted for `AUTOPARTS_DATABASE_URL` and `AUTOPARTS_CORS_ORIGINS`. Render generates `AUTOPARTS_JWT_SECRET`. The container applies Alembic migrations at startup and binds to Render’s `PORT`.
-3. Import this repository into Vercel with `frontend` as the root directory. Set `API_INTERNAL_URL` and `API_PUBLIC_URL` to the Render HTTPS URL, and set `AUTH_COOKIE_SECURE=true`.
-4. After Vercel assigns the production URL, set Render’s `AUTOPARTS_CORS_ORIGINS` to a JSON array containing only that HTTPS origin.
-5. Register the intended administrator through the storefront and verify the account owner out of band. A trusted Neon operator can then promote that exact account:
+1. From a trusted operator environment in `backend/`, set `AUTOPARTS_DATABASE_URL` to the **direct** Neon operator URL with `sslmode=verify-full`. Run `alembic upgrade head`, `alembic current` and `alembic check`. To populate the demo catalog, run `python -m app.seed --catalog-only`. Keep the operator URL in the operator session and grant the API role only the table and sequence privileges it needs. Review grants when new migrations add objects. [Neon connection pooling](https://neon.com/docs/connect/connection-pooling)
+2. Deploy the API and then the storefront from the same reviewed Git commit. In a clean checkout, use `vercel deploy backend --project autoparts-api --scope alionit01s-projects --prod` followed by `vercel deploy frontend --project autoparts-storefront --scope alionit01s-projects --prod`. Provider environment variables apply to new builds.
+3. Verify public health, catalog and fitment, registration and sign-in, simulated checkout, order ownership, administrator operations, secure cookies and session revocation. Check that public Swagger and OpenAPI return 404 and that the API allows only the configured browser origin.
+4. For administrator access, register through the storefront and verify the account owner out of band. A trusted Neon operator can promote the verified user by ID.
 
    ```sql
    UPDATE users
    SET role = 'admin'
-   WHERE email = lower('owner@example.com') AND is_demo = false
+   WHERE id = 123 AND is_demo = false
    RETURNING id, email, role;
    ```
 
-   Verify that the returned row matches the intended account. Public registration always creates a customer. The demo administrator credentials in this README are disabled in production.
-
-Keep the Neon connection string and signing key in provider-managed secret variables. Do not commit production credentials. The public API disables Swagger and OpenAPI in the Render blueprint. The storefront and API use provider HTTPS, and only the API process receives the database URL. Neon IP allowlisting is not included on its Free plan, so access relies on TLS and the secret database credential; never expose that credential to Vercel or the browser.
+   Replace `123` with the verified user ID and check the returned row. The runtime database role cannot change the `users.role` column.
 
 ## Project references
 

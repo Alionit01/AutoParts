@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     )
 
     database_url: PostgresDsn
+    database_pool_enabled: bool = True
     cors_origins: list[AnyHttpUrl] = [
         AnyHttpUrl("http://localhost:3000"),
         AnyHttpUrl("http://127.0.0.1:3000"),

@@ -155,6 +155,18 @@ def test_idempotent_dataset(database_url: str):
         engine = create_engine(config)
         try:
             expected = SeedCounts(7, 120, 5, 12, 72, 648, 2)
+            async with engine.connect() as connection:
+                demo_accounts = select(func.count()).select_from(User).where(User.is_demo)
+                before = await connection.scalar(demo_accounts)
+            production = Settings(
+                database_url=database_url, environment="production", _env_file=None
+            )
+            assert await seed_database(production, catalog_only=True) == SeedCounts(
+                7, 120, 5, 12, 72, 648, 0
+            )
+            async with engine.connect() as connection:
+                assert await connection.scalar(demo_accounts) == before
+
             snapshots = []
             for _ in range(2):
                 assert await seed_database(config) == expected
