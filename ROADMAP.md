@@ -12,7 +12,7 @@ Project repository on GitHub. [Alionit01/AutoParts](https://github.com/Alionit01
 | 3. Catalog and fitment | Verified on the native stack | Search, filters, exact vehicle selection, product details, local brand fonts and responsive recovery states. Pushed to `origin/phase-3-catalog-and-fitment`. | `5146bc3` |
 | 4. Cart and orders | Verified on the native stack | Authenticated cart, server-priced simulated checkout, private order history, customer cancellation and administrator status API. Merged into `origin/main`. | `77f117d` |
 | 5. Administration | Verified locally and in CI | Product and category management, vehicle fitments, stock updates and order fulfillment. Verified administrator permissions and customer denial. | `phase-5-administration` |
-| 6. Core release | In progress | Vercel Hobby and Neon Free verified. Production schema and synthetic catalog are ready for live release checks. | `phase-6-core-release` |
+| 6. Core release | Verified | Vercel Hobby storefront and API are live on Neon Free. Public customer, administrator and security checks passed. | [PR #4](https://github.com/Alionit01/AutoParts/pull/4) |
 | 7. Optional frontend enhancement | Deferred | Evaluate 3D after the core release passes. Check static fallback, reduced motion, mobile performance and navigation. | Pending |
 
 Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
@@ -76,7 +76,10 @@ Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
 - [x] Captured the clean checkout screen, updated-quote recovery, order confirmation and administration screens from the production frontend image.
 - [x] Verified the authenticated Vercel MCP session, the Hobby team, the Neon CLI connection and the existing Free organization. The Neon CLI required network access outside the default shell sandbox.
 - [x] Applied `0003_checkout` on Neon and ran `alembic check` with no drift. Seeded 120 synthetic products, 72 vehicles and 648 fitments with zero demo accounts.
-- [ ] Verify both Vercel production deployments and run live customer, administration and security checks.
+- [x] Verified public HTTPS on both Vercel Hobby deployments on 2027-01-01. The storefront is built from `aadcc8e` and the API from `ad40e83`, which changes only the API's upload exclusions. [Storefront](https://autoparts-storefront-sigma.vercel.app), [API readiness](https://autoparts-api-sigma.vercel.app/api/v1/health)
+- [x] Live Chromium checks passed at 390 px for keyboard navigation, exact fitment, unavailable stock, registration, invalid delivery input, simulated checkout in PKR and order history. At 1440 px, a temporary administrator signed in, confirmed and cancelled the test order, and verified that inventory was restored. Removed the temporary test accounts and order.
+- [x] Verified Secure, HttpOnly, SameSite=Lax session cookies, revoked-token denial after logout, anonymous and customer admin denial, cross-customer order isolation, disabled docs and demo account login, exact-origin CORS and uncached API health. Confirmed the production-only database URL and signing key are sensitive variables on the API project.
+- [x] Passed a fresh migration cycle with no schema drift and all 34 API tests on PostgreSQL 16. The release code also passed the production frontend and container builds and browser checks in GitHub Actions. [Release CI](https://github.com/Alionit01/AutoParts/actions/runs/53119346504)
 
 | Width | Cart | Checkout | Confirmation |
 | --- | --- | --- | --- |
@@ -92,4 +95,3 @@ Updated-quote recovery: [mobile](docs/screenshots/phase-6/commerce/mobile-checko
 
 - **Local stack.** Docker Engine is unavailable in this workspace. Production image builds and the browser stack were verified in GitHub Actions instead.
 - **Shared Cloud Desktop.** Interactive desktop controls were unavailable in this session. Browser checks and screenshot capture used Playwright Chromium against the seeded native stack.
-- **Phase 6.** Finish public customer and administrator smoke checks before merging. Keep Phase 7 deferred.
