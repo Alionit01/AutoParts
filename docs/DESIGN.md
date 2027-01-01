@@ -23,9 +23,11 @@ The storefront serves the Latin WOFF2 fonts locally. The files and their accompa
 
 ## Storefront layouts
 
-Use the workshop photograph in a static, replaceable homepage hero. The homepage places parts search in the hero and the vehicle selector immediately below. Featured parts use uniform image fields, and the category directory uses ruled rows. Listing pages use a compact vehicle strip, an inline filter rail on wide screens and a modal filter drawer on smaller screens. Part details place the fitment verdict next to price and stock and link to the vehicle selector.
+Use the workshop photograph as the default homepage hero. The homepage places parts search in the hero and the vehicle selector immediately below. Featured parts use uniform image fields, and the category directory uses ruled rows. Listing pages use a compact vehicle strip, an inline filter rail on wide screens and a modal filter drawer on smaller screens. Part details place the fitment verdict next to price and stock and link to the vehicle selector.
 
-The catalog illustrations are original generated views of part types for the synthetic listings. The hero uses the existing AutoParts workshop image. The demo notice identifies simulated pricing, stock and fitment on catalog and detail pages.
+At 56 rem and wider, **View 3D rotor** loads an optional original brake rotor model in the same media frame. Native vertical scroll turns the rotor while the frame is in view. **Show workshop photo** restores the image. Reduced motion, browser data saving and narrow layouts use the photograph. The same photo also covers loading, unavailable WebGL and operation without JavaScript. Keep the preview decorative so keyboard focus and screen reader navigation follow the storefront controls.
+
+The catalog illustrations are original generated views of part types for the synthetic listings. The demo notice identifies simulated pricing, stock and fitment on catalog and detail pages.
 
 ## Core interactions
 

@@ -162,6 +162,8 @@ npm run test:browser
 
 Playwright covers account and catalog flows, a seeded purchase, changed quote and delivery validation recovery, order cancellation, administrator catalog and inventory changes, and order fulfillment. It runs at 375, 390, 768, 1024 and 1440 CSS px. Set `AUTOPARTS_SCREENSHOT_DIR` to save purchase screenshots from the 390, 768 and 1440 px projects or `AUTOPARTS_ADMIN_SCREENSHOT_DIR` to save administrator screenshots from the 390 and 1440 px projects. Use absolute paths. CI also checks the Alembic downgrade and re-upgrade on a fresh PostgreSQL database. [CI workflow](.github/workflows/phase-one.yml)
 
+`npm run test:browser -- rotor-preview.spec.ts` verifies the opt-in desktop 3D rotor, deferred downloads, native scrolling and the workshop photo fallback in Chromium.
+
 ## Zero-cost deployment
 
 The non-commercial demo runs as two Vercel Hobby projects backed by Neon Free PostgreSQL. Checkout uses simulated cash on delivery. [Storefront](https://autoparts-storefront-sigma.vercel.app), [API readiness](https://autoparts-api-sigma.vercel.app/api/v1/health)
@@ -186,7 +188,7 @@ Use the existing `AutoParts` Neon project and its `production` branch. Both Verc
 | Storefront | `AUTH_COOKIE_SECURE` | `true` |
 
 1. From a trusted operator environment in `backend/`, set `AUTOPARTS_DATABASE_URL` to the **direct** Neon operator URL with `sslmode=verify-full`. Run `alembic upgrade head`, `alembic current` and `alembic check`. To populate the demo catalog, run `python -m app.seed --catalog-only`. Keep the operator URL in the operator session and grant the API role only the table and sequence privileges it needs. Review grants when new migrations add objects. [Neon connection pooling](https://neon.com/docs/connect/connection-pooling)
-2. Deploy the API and then the storefront from the same reviewed Git commit. In a clean checkout, use `vercel deploy backend --project autoparts-api --scope alionit01s-projects --prod` followed by `vercel deploy frontend --project autoparts-storefront --scope alionit01s-projects --prod`. Provider environment variables apply to new builds.
+2. Deploy changed services from a reviewed Git commit. In a clean checkout, use `vercel deploy backend --project autoparts-api --scope alionit01s-projects --prod` for API changes. Stage storefront releases with `vercel deploy frontend --project autoparts-storefront --scope alionit01s-projects --prod --skip-domain`. Check the staged URL with `vercel curl` and promote the verified deployment with `vercel promote <deployment-id> --scope alionit01s-projects`. Provider environment variables apply to new builds. [Vercel staging and promotion](https://vercel.com/docs/cli/deploying-from-cli)
 3. Verify public health, catalog and fitment, registration and sign-in, simulated checkout, order ownership, administrator operations, secure cookies and session revocation. Check that public Swagger and OpenAPI return 404 and that the API allows only the configured browser origin.
 4. For administrator access, register through the storefront and verify the account owner out of band. A trusted Neon operator can promote the verified user by ID.
 
