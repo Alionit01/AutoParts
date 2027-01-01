@@ -2,6 +2,7 @@ from typing import Annotated, Literal
 
 from pydantic import AnyHttpUrl, Field, PostgresDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 
 class Settings(BaseSettings):
@@ -13,6 +14,7 @@ class Settings(BaseSettings):
     )
 
     database_url: PostgresDsn
+    database_pool_enabled: bool = True
     cors_origins: list[AnyHttpUrl] = [
         AnyHttpUrl("http://localhost:3000"),
         AnyHttpUrl("http://127.0.0.1:3000"),
@@ -21,6 +23,26 @@ class Settings(BaseSettings):
     environment: Literal["development", "production"] = "production"
     jwt_secret: SecretStr | None = None
     jwt_lifetime_minutes: Annotated[int, Field(ge=5, le=60)] = 30
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_postgres_url(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+
+        url = make_url(value)
+        if url.drivername not in {"postgres", "postgresql"}:
+            return value
+
+        query = dict(url.query)
+        sslmode = query.pop("sslmode", None)
+        query.pop("channel_binding", None)
+        if sslmode is not None:
+            query.setdefault("ssl", sslmode)
+
+        return url.set(drivername="postgresql+asyncpg", query=query).render_as_string(
+            hide_password=False
+        )
 
     @field_validator("jwt_secret")
     @classmethod

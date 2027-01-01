@@ -68,6 +68,7 @@ test("seeded purchase keeps the count, quote and delivery details in sync", asyn
   await expect(
     page.getByRole("heading", { name: "Checkout", exact: true }),
   ).toBeVisible();
+  await capture(page, testInfo.project.name, "checkout");
   if (testInfo.project.name === "390px") {
     await page.setViewportSize({ width: 320, height: 900 });
     expect(
@@ -121,7 +122,7 @@ test("seeded purchase keeps the count, quote and delivery details in sync", asyn
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
-  await capture(page, testInfo.project.name, "checkout");
+  await capture(page, testInfo.project.name, "checkout-updated-quote");
   await place.click();
   await expect(page).toHaveURL(/\/account\/orders\/\d+\/confirmation$/);
   await expect(

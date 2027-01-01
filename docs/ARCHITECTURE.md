@@ -72,4 +72,10 @@ Only development mode can run the seed or authenticate its demo users. In develo
 
 ## Deployment
 
-Build separate frontend and backend Docker images. Docker Compose runs both with PostgreSQL locally. Cloud deployment uses HTTPS, environment-managed secrets and a persistent PostgreSQL service reachable by the application tier. Run migrations as part of release and verify the deployed API and storefront. Render remains a candidate subject to available credits, service limits and database retention. [Render free-tier limits](https://render.com/docs/free)
+Docker Compose runs separate unprivileged frontend and API containers with PostgreSQL for local development. The frontend uses standalone output in its release container. The API container applies Alembic migrations on startup and listens on `PORT`.
+
+The zero-cost demo uses separate Vercel Hobby projects for Next.js and FastAPI, with Neon Free for PostgreSQL. FastAPI exports its ASGI app from `backend/index.py`. A trusted operator applies Alembic migrations over the direct Neon connection before releasing the API. FastAPI uses the pooled Neon URL with server certificate and hostname verification, and Neon handles pooling for Vercel function instances. The API's runtime database role has table and sequence privileges and cannot modify user roles or migration history. [Vercel FastAPI runtime](https://vercel.com/docs/frameworks/backend/fastapi), [Neon connection pooling](https://neon.com/docs/connect/connection-pooling)
+
+Next.js calls FastAPI over HTTPS from server-side code. The API owns the private database URL, JWT signing key, exact storefront CORS origin, and production authorization rules. Production disables API documentation and uses Secure, HttpOnly session cookies on the storefront. A trusted Neon operator promotes a verified registered account to administrator. Checkout simulates cash on delivery.
+
+Vercel Hobby supports personal, non-commercial use. Neon Free scales compute to zero, applies monthly usage caps and retains six hours of restore history. Neon IP allowlisting is a Scale feature. [Deployment runbook](../README.md#zero-cost-deployment), [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Neon plans](https://neon.com/docs/introduction/plans)

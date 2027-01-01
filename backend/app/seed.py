@@ -1,7 +1,8 @@
-"""Run with python -m app.seed against a migrated development database."""
+"""Load synthetic catalog records and, in development, optional demo accounts."""
 
 import asyncio
-from dataclasses import asdict, dataclass
+from argparse import ArgumentParser
+from dataclasses import asdict, dataclass, replace
 from decimal import Decimal
 
 from sqlalchemy import select, tuple_, update
@@ -116,7 +117,7 @@ async def seed_catalog(db: AsyncSession) -> SeedCounts:
         models=len(PLATFORMS),
         vehicles=len(vehicle_ids),
         fitments=len(fitments),
-        accounts=2,
+        accounts=0,
     )
 
 
@@ -139,8 +140,8 @@ async def seed_accounts(db: AsyncSession) -> None:
             raise ValueError(f"Demo account {email} conflicts with an existing account")
 
 
-async def seed_database(settings: Settings) -> SeedCounts:
-    if settings.environment != "development":
+async def seed_database(settings: Settings, *, catalog_only: bool = False) -> SeedCounts:
+    if not catalog_only and settings.environment != "development":
         raise ValueError("Demo fixtures require AUTOPARTS_ENVIRONMENT=development")
 
     engine = create_engine(settings)
@@ -148,18 +149,26 @@ async def seed_database(settings: Settings) -> SeedCounts:
     try:
         async with sessions.begin() as db:
             counts = await seed_catalog(db)
+            if catalog_only:
+                return counts
             await seed_accounts(db)
-        return counts
+            return replace(counts, accounts=2)
     finally:
         await engine.dispose()
 
 
 def main() -> None:
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--catalog-only", action="store_true", help="Skip development demo accounts"
+    )
+    args = parser.parse_args()
     try:
-        counts = asyncio.run(seed_database(Settings()))
+        counts = asyncio.run(seed_database(Settings(), catalog_only=args.catalog_only))
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
-    print("Synthetic development fixtures ready.")
+    fixture_kind = "catalog" if args.catalog_only else "development fixtures"
+    print(f"Synthetic {fixture_kind} ready.")
     for label, count in asdict(counts).items():
         print(f"  {label.replace('_', ' ').capitalize()}: {count}")
 

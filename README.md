@@ -62,7 +62,7 @@ npm run dev -- --hostname 127.0.0.1
 
 The seed creates 120 products in 7 categories, 5 manufacturers, 12 vehicle models, 72 make/model/year/variant combinations and 648 fitments. Toyota, Honda, Suzuki, Hyundai and Kia nameplates reflect the Pakistani market. The parts, part brands, SKUs, descriptions, prices, stock levels and fitment assignments are original synthetic fixtures. Vehicle coverage is illustrative. Use the data for development and demonstrations only. Actual part selection requires a verified fitment source.
 
-`python -m app.seed` requires `AUTOPARTS_ENVIRONMENT=development`. It inserts missing fixtures in one transaction using stable keys and preserves existing rows. Products use `DEMO-` SKUs and an `is_demo` flag. The seed attaches original generated illustrations by part type and fills missing illustration URLs on existing demo records while preserving images already assigned. The two accounts below are for the local demo.
+`python -m app.seed` requires `AUTOPARTS_ENVIRONMENT=development`. Use `python -m app.seed --catalog-only` to load the synthetic catalog in production without the development accounts. The seed inserts missing fixtures in one transaction using stable keys and preserves existing rows. Products use `DEMO-` SKUs and an `is_demo` flag. The seed attaches original generated illustrations by part type and fills missing illustration URLs on existing demo records while preserving images already assigned. The two accounts below are for the local demo.
 
 | Role | Email | Development-only password |
 | --- | --- | --- |
@@ -161,6 +161,43 @@ npm run test:browser
 ```
 
 Playwright covers account and catalog flows, a seeded purchase, changed quote and delivery validation recovery, order cancellation, administrator catalog and inventory changes, and order fulfillment. It runs at 375, 390, 768, 1024 and 1440 CSS px. Set `AUTOPARTS_SCREENSHOT_DIR` to save purchase screenshots from the 390, 768 and 1440 px projects or `AUTOPARTS_ADMIN_SCREENSHOT_DIR` to save administrator screenshots from the 390 and 1440 px projects. Use absolute paths. CI also checks the Alembic downgrade and re-upgrade on a fresh PostgreSQL database. [CI workflow](.github/workflows/phase-one.yml)
+
+## Zero-cost deployment
+
+The non-commercial demo runs as two Vercel Hobby projects backed by Neon Free PostgreSQL. Checkout uses simulated cash on delivery. [Storefront](https://autoparts-storefront-sigma.vercel.app), [API readiness](https://autoparts-api-sigma.vercel.app/api/v1/health)
+
+| Vercel project | Source directory | Framework |
+| --- | --- | --- |
+| `autoparts-storefront` | `frontend` | Next.js on Node.js 22 |
+| `autoparts-api` | `backend` | FastAPI on Python 3.12 |
+
+Use the existing `AutoParts` Neon project and its `production` branch. Both Vercel projects use the Cleveland region (`cle1`), where the Neon database is hosted. Neon Free includes 1 GB of storage, 100 compute unit-hours and 5 GB of public transfer per project each month. Its compute scales to zero, and its restore history is six hours. Vercel Hobby usage caps and Neon Free retention apply to the demo. [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Neon plans](https://neon.com/docs/introduction/plans)
+
+| Project | Production variable | Value |
+| --- | --- | --- |
+| API | `AUTOPARTS_DATABASE_URL` | Sensitive pooled URL for the restricted runtime role, with `sslmode=verify-full` |
+| API | `AUTOPARTS_JWT_SECRET` | Sensitive random signing key of at least 32 bytes |
+| API | `AUTOPARTS_DATABASE_POOL_ENABLED` | `false`, so Neon handles pooling |
+| API | `AUTOPARTS_ENVIRONMENT` | `production` |
+| API | `AUTOPARTS_DOCS_ENABLED` | `false` |
+| API | `AUTOPARTS_CORS_ORIGINS` | JSON array containing the exact storefront HTTPS origin |
+| Storefront | `API_INTERNAL_URL` | API production HTTPS origin, used by the Next.js server |
+| Storefront | `API_DOCS_ENABLED` | `false` |
+| Storefront | `AUTH_COOKIE_SECURE` | `true` |
+
+1. From a trusted operator environment in `backend/`, set `AUTOPARTS_DATABASE_URL` to the **direct** Neon operator URL with `sslmode=verify-full`. Run `alembic upgrade head`, `alembic current` and `alembic check`. To populate the demo catalog, run `python -m app.seed --catalog-only`. Keep the operator URL in the operator session and grant the API role only the table and sequence privileges it needs. Review grants when new migrations add objects. [Neon connection pooling](https://neon.com/docs/connect/connection-pooling)
+2. Deploy the API and then the storefront from the same reviewed Git commit. In a clean checkout, use `vercel deploy backend --project autoparts-api --scope alionit01s-projects --prod` followed by `vercel deploy frontend --project autoparts-storefront --scope alionit01s-projects --prod`. Provider environment variables apply to new builds.
+3. Verify public health, catalog and fitment, registration and sign-in, simulated checkout, order ownership, administrator operations, secure cookies and session revocation. Check that public Swagger and OpenAPI return 404 and that the API allows only the configured browser origin.
+4. For administrator access, register through the storefront and verify the account owner out of band. A trusted Neon operator can promote the verified user by ID.
+
+   ```sql
+   UPDATE users
+   SET role = 'admin'
+   WHERE id = 123 AND is_demo = false
+   RETURNING id, email, role;
+   ```
+
+   Replace `123` with the verified user ID and check the returned row. The runtime database role cannot change the `users.role` column.
 
 ## Project references
 

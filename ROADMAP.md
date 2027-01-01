@@ -12,7 +12,7 @@ Project repository on GitHub. [Alionit01/AutoParts](https://github.com/Alionit01
 | 3. Catalog and fitment | Verified on the native stack | Search, filters, exact vehicle selection, product details, local brand fonts and responsive recovery states. Pushed to `origin/phase-3-catalog-and-fitment`. | `5146bc3` |
 | 4. Cart and orders | Verified on the native stack | Authenticated cart, server-priced simulated checkout, private order history, customer cancellation and administrator status API. Merged into `origin/main`. | `77f117d` |
 | 5. Administration | Verified locally and in CI | Product and category management, vehicle fitments, stock updates and order fulfillment. Verified administrator permissions and customer denial. | `phase-5-administration` |
-| 6. Core release | Planned | Run end-to-end, accessibility and responsive checks. Validate Docker images and cloud deployment with persistent PostgreSQL. | Pending |
+| 6. Core release | Verified | Vercel Hobby storefront and API are live on Neon Free. Public customer, administrator and security checks passed. | [PR #4](https://github.com/Alionit01/AutoParts/pull/4) |
 | 7. Optional frontend enhancement | Deferred | Evaluate 3D after the core release passes. Check static fallback, reduced motion, mobile performance and navigation. | Pending |
 
 Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
@@ -61,8 +61,37 @@ Reserve Three.js, React Three Fiber and scroll-driven 3D animation for phase 7.
 - [x] GitHub Actions passed on Ubuntu 24.04 with Playwright 1.57.0, including Compose configuration validation, migrations, 32 backend tests, frontend checks and build, and all 70 Chromium tests. [CI run for `11e64ff`](https://github.com/Alionit01/AutoParts/actions/runs/52292022268)
 - [x] Reviewed the product editor and order fulfillment screens at [390 px](docs/screenshots/phase-5/mobile-product.jpg) and [1440 px](docs/screenshots/phase-5/desktop-product.jpg). [Mobile order](docs/screenshots/phase-5/mobile-order.jpg), [desktop order](docs/screenshots/phase-5/desktop-order.jpg)
 
+## Phase 6 deployment constraints
+
+- Vercel Hobby currently permits personal and non-commercial use. The deployment must remain a demo with simulated cash-on-delivery orders.
+- The storefront and API use separate Vercel Hobby projects. Neon Free applies a 1 GB storage cap, 100 compute unit-hours and 5 GB of transfer per project per month, with a six-hour restore window.
+- Production uses verified TLS for PostgreSQL, a restricted runtime database role and sensitive Vercel variables for the pooled connection and JWT key. The database operator uses a direct connection for Alembic and administrator promotion.
+- The API uses the exact storefront HTTPS origin for CORS and disables public API docs. The storefront uses secure session cookies. Checkout remains simulated.
+
+## Phase 6 verification
+
+- [x] Built separate production frontend and backend Docker images on Ubuntu 24.04 CI.
+- [x] Ran backend production configuration checks, including migrations, health, disabled API docs, demo-account denial and customer administrator denial.
+- [x] Passed 34 backend tests, frontend lint/format/type/unit checks, the production build and all 70 Chromium checks at 375, 390, 768, 1024 and 1440 CSS px. [Final Phase 6 CI run](https://github.com/Alionit01/AutoParts/actions/runs/52786101344)
+- [x] Captured the clean checkout screen, updated-quote recovery, order confirmation and administration screens from the production frontend image.
+- [x] Verified the authenticated Vercel MCP session, the Hobby team, the Neon CLI connection and the existing Free organization. The Neon CLI required network access outside the default shell sandbox.
+- [x] Applied `0003_checkout` on Neon and ran `alembic check` with no drift. Seeded 120 synthetic products, 72 vehicles and 648 fitments with zero demo accounts.
+- [x] Verified public HTTPS on both Vercel Hobby deployments on 2027-01-01. The storefront is built from `aadcc8e` and the API from `ad40e83`, which changes only the API's upload exclusions. [Storefront](https://autoparts-storefront-sigma.vercel.app), [API readiness](https://autoparts-api-sigma.vercel.app/api/v1/health)
+- [x] Live Chromium checks passed at 390 px for keyboard navigation, exact fitment, unavailable stock, registration, invalid delivery input, simulated checkout in PKR and order history. At 1440 px, a temporary administrator signed in, confirmed and cancelled the test order, and verified that inventory was restored. Removed the temporary test accounts and order.
+- [x] Verified Secure, HttpOnly, SameSite=Lax session cookies, revoked-token denial after logout, anonymous and customer admin denial, cross-customer order isolation, disabled docs and demo account login, exact-origin CORS and uncached API health. Confirmed the production-only database URL and signing key are sensitive variables on the API project.
+- [x] Passed a fresh migration cycle with no schema drift and all 34 API tests on PostgreSQL 16. The release code also passed the production frontend and container builds and browser checks in GitHub Actions. [Release CI](https://github.com/Alionit01/AutoParts/actions/runs/53119346504)
+
+| Width | Cart | Checkout | Confirmation |
+| --- | --- | --- | --- |
+| 390 px | [Cart](docs/screenshots/phase-6/commerce/mobile-cart.jpg) | [Checkout](docs/screenshots/phase-6/commerce/mobile-checkout.jpg) | [Confirmation](docs/screenshots/phase-6/commerce/mobile-confirmation.jpg) |
+| 768 px | [Cart](docs/screenshots/phase-6/commerce/tablet-cart.jpg) | [Checkout](docs/screenshots/phase-6/commerce/tablet-checkout.jpg) | [Confirmation](docs/screenshots/phase-6/commerce/tablet-confirmation.jpg) |
+| 1440 px | [Cart](docs/screenshots/phase-6/commerce/desktop-cart.jpg) | [Checkout](docs/screenshots/phase-6/commerce/desktop-checkout.jpg) | [Confirmation](docs/screenshots/phase-6/commerce/desktop-confirmation.jpg) |
+
+Administration screenshots: [mobile product editor](docs/screenshots/phase-6/admin/mobile-product.jpg), [desktop product editor](docs/screenshots/phase-6/admin/desktop-product.jpg), [mobile order](docs/screenshots/phase-6/admin/mobile-order.jpg) and [desktop order](docs/screenshots/phase-6/admin/desktop-order.jpg).
+
+Updated-quote recovery: [mobile](docs/screenshots/phase-6/commerce/mobile-checkout-updated-quote.jpg), [tablet](docs/screenshots/phase-6/commerce/tablet-checkout-updated-quote.jpg) and [desktop](docs/screenshots/phase-6/commerce/desktop-checkout-updated-quote.jpg).
+
 ## Remaining verification and decisions
 
-- **Local stack.** Docker Engine is unavailable in this workspace. A container build and live Compose smoke test remain pending.
+- **Local stack.** Docker Engine is unavailable in this workspace. Production image builds and the browser stack were verified in GitHub Actions instead.
 - **Shared Cloud Desktop.** Interactive desktop controls were unavailable in this session. Browser checks and screenshot capture used Playwright Chromium against the seeded native stack.
-- **Phase 6.** Confirm the hosting service, database retention and production access controls before provisioning.

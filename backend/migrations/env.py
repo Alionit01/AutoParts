@@ -1,18 +1,18 @@
 import asyncio
 
 from alembic import context
-from sqlalchemy import Connection, pool
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy import Connection
 
 from app import models
 from app.config import Settings
+from app.database import create_engine
 
-database_url = str(Settings().database_url)
+settings = Settings()
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=database_url,
+        url=str(settings.database_url),
         target_metadata=models.Base.metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -28,11 +28,7 @@ def run_migrations(connection: Connection) -> None:
 
 
 async def run_migrations_online() -> None:
-    engine = create_async_engine(
-        database_url,
-        poolclass=pool.NullPool,
-        connect_args={"timeout": 5},
-    )
+    engine = create_engine(settings, migrations=True)
     try:
         async with engine.connect() as connection:
             await connection.run_sync(run_migrations)
