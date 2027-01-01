@@ -2,7 +2,7 @@
 
 Track phase acceptance and evidence here. Apply the phase completion rule in [AGENTS.md](AGENTS.md#development-workflow).
 
-Project repository on GitHub. [Alionit01/AutoParts](https://github.com/Alionit01/AutoParts)
+Submission branch on GitHub. [AutoParts main](https://github.com/Alionit01/AutoParts/tree/main)
 
 | Phase | Status | Scope and acceptance evidence | Commit or ref |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Project repository on GitHub. [Alionit01/AutoParts](https://github.com/Alionit01
 | 4. Cart and orders | Verified on the native stack | Authenticated cart, server-priced simulated checkout, private order history, customer cancellation and administrator status API. Merged into `origin/main`. | `77f117d` |
 | 5. Administration | Verified locally and in CI | Product and category management, vehicle fitments, stock updates and order fulfillment. Verified administrator permissions and customer denial. | `phase-5-administration` |
 | 6. Core release | Verified | Vercel Hobby storefront and API are live on Neon Free. Public customer, administrator and security checks passed. | [PR #4](https://github.com/Alionit01/AutoParts/pull/4) |
-| 7. Optional frontend enhancement | Live | Opt-in 3D rotor on the homepage. Verified the static fallback, reduced motion, deferred loading, native scrolling and catalog navigation. | `2da6886` |
+| 7. Optional frontend enhancement | Complete | Opt-in 3D rotor on the homepage. Verified the static fallback, reduced motion, deferred loading, native scrolling and catalog navigation. | [PR #6](https://github.com/Alionit01/AutoParts/pull/6) |
 
 ## Phase 1 verification
 
@@ -97,7 +97,13 @@ Updated-quote recovery: [mobile](docs/screenshots/phase-6/commerce/mobile-checko
 - [x] Confirmed Chromium loaded no WebGL renderer on the mobile homepage or before opt-in on desktop. Verified keyboard activation, stable hero dimensions, native scroll, idle rendering, reduced-motion changes, data saving, disabled JavaScript, failed WebGL initialization and context loss. The local production browser suite used webpack because the workspace blocked a Turbopack worker port. Vercel and CI passed with Turbopack.
 - [x] Ran read-only checks at 390 and 1440 CSS px against the protected Vercel candidate while the public domain served Phase 6. Promoted that exact candidate on 2027-01-01 and passed the same checks on the public domain. The existing API deployment served PostgreSQL readiness and the expected CORS, admin and OpenAPI responses. Phase 7 used the existing Vercel Hobby projects and Neon Free database. [Storefront](https://autoparts-storefront-sigma.vercel.app), [Vercel deployment](https://vercel.com/alionit01s-projects/autoparts-storefront/26nbTtfpvQscbb818bYXePwkcyTy)
 
-## Remaining verification and decisions
+## Submission verification
 
-- **Local stack.** Docker Engine is unavailable in this workspace. Production image builds and the browser stack were verified in GitHub Actions instead.
-- **Shared Cloud Desktop.** Interactive desktop controls were unavailable in this session. Browser checks and screenshot capture used Playwright Chromium against the seeded native stack.
+- Phase 7 merged into `main` at `3216ca9`. The roadmap covers all planned development through Phase 7. [Merge CI](https://github.com/Alionit01/AutoParts/actions/runs/53199388053)
+- The native stack uses disposable PostgreSQL for migrations, seeded browser journeys and screenshots. GitHub Actions validates Compose and builds the release containers.
+- Passed 34 backend tests, the Alembic upgrade and downgrade cycle with no schema drift, frontend lint, formatting, strict type and unit checks, and 75 Chromium checks across five viewports. The suite covers customer account, catalog, fitment, checkout and order journeys, and administrator catalog, stock and fulfillment operations.
+- The static review found no confirmed dead exports, placeholder screens or unused direct dependencies. The catalog's generic image and form hints serve active fallback and input states.
+- The axe-core check reported no WCAG 2.2 A or AA violations or horizontal overflow in 31 audited states. The review covered the storefront and administrator pages at 390 and 1440 CSS px, the mobile filter dialog and checkout reflow at 320 CSS px. Keyboard navigation, focus return, labels and status messages were exercised in Playwright. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- The production npm audit and Python environment audit reported zero known advisories after upgrading the local pip installer. A local production-mode storefront verified Secure, HttpOnly and SameSite=Lax cookies, cookie removal on sign-out and server-side token revocation. Live read-only checks verified HTTPS redirects, exact-origin CORS, uncached API health, disabled Swagger and OpenAPI, and anonymous administrator denial.
+- Live mobile and desktop browsing verified exact fitment and confirmed the WebGL renderer loads only after desktop opt-in. The mobile workshop photo used the responsive image path. The existing Vercel Hobby deployments and Neon Free database serve the same application builds.
+- The final submission includes the architecture, technology stack and setup instructions, a five-minute demo, and paired desktop and mobile screenshots. [README](README.md) · [Demo](docs/DEMO.md) · [Screenshots](docs/screenshots/final/README.md)
