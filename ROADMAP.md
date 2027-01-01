@@ -13,7 +13,7 @@ Project repository on GitHub. [Alionit01/AutoParts](https://github.com/Alionit01
 | 4. Cart and orders | Verified on the native stack | Authenticated cart, server-priced simulated checkout, private order history, customer cancellation and administrator status API. Merged into `origin/main`. | `77f117d` |
 | 5. Administration | Verified locally and in CI | Product and category management, vehicle fitments, stock updates and order fulfillment. Verified administrator permissions and customer denial. | `phase-5-administration` |
 | 6. Core release | Verified | Vercel Hobby storefront and API are live on Neon Free. Public customer, administrator and security checks passed. | [PR #4](https://github.com/Alionit01/AutoParts/pull/4) |
-| 7. Optional frontend enhancement | In progress | Homepage rotor preview with Three.js and React Three Fiber. Verify the static fallback, reduced motion, mobile performance and navigation. | `phase-7-storefront-3d` |
+| 7. Optional frontend enhancement | Live | Opt-in 3D rotor on the homepage. Verified the static fallback, reduced motion, deferred loading, native scrolling and catalog navigation. | `2da6886` |
 
 ## Phase 1 verification
 
@@ -93,8 +93,9 @@ Updated-quote recovery: [mobile](docs/screenshots/phase-6/commerce/mobile-checko
 
 - [x] Started `phase-7-storefront-3d` from the Phase 6 merge on `main`, `854d9c9`.
 - [x] Added a desktop-only opt-in rotor preview. The server-rendered workshop photograph is the initial view. Native scroll turns the model, and the user can restore the photograph from the same control.
-- [ ] Verify production bundling, deferred 3D downloads, reduced motion, data-saving and WebGL fallback, plus the catalog and administration regression suite.
-- [ ] Verify and promote the staged storefront on Vercel Hobby. Use the existing FastAPI deployment and Neon Free database.
+- [x] Passed 34 backend tests on disposable PostgreSQL 16, Alembic upgrade and downgrade with no schema drift, frontend lint, formatting, types and unit checks, and 75 Chromium checks at 375, 390, 768, 1024 and 1440 CSS px. The checks cover the storefront, checkout, administration and the rotor enhancement. The production dependency audit reported zero advisories. [Phase 7 CI](https://github.com/Alionit01/AutoParts/actions/runs/53122379326)
+- [x] Confirmed Chromium loaded no WebGL renderer on the mobile homepage or before opt-in on desktop. Verified keyboard activation, stable hero dimensions, native scroll, idle rendering, reduced-motion changes, data saving, disabled JavaScript, failed WebGL initialization and context loss. The local production browser suite used webpack because the workspace blocked a Turbopack worker port. Vercel and CI passed with Turbopack.
+- [x] Ran read-only checks at 390 and 1440 CSS px against the protected Vercel candidate while the public domain served Phase 6. Promoted that exact candidate on 2027-01-01 and passed the same checks on the public domain. The existing API deployment served PostgreSQL readiness and the expected CORS, admin and OpenAPI responses. Phase 7 used the existing Vercel Hobby projects and Neon Free database. [Storefront](https://autoparts-storefront-sigma.vercel.app), [Vercel deployment](https://vercel.com/alionit01s-projects/autoparts-storefront/26nbTtfpvQscbb818bYXePwkcyTy)
 
 ## Remaining verification and decisions
 
