@@ -1,0 +1,231 @@
+{
+  "date": "2027-01-02",
+  "api": "http://127.0.0.1:18087",
+  "note": "Bodies labeled as samples omit unrelated fields. Passwords and bearer tokens are redacted.",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/products?q=DEMO-TY-YAR-END&page_size=1",
+      "label": "Anonymous",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "total": 1,
+        "items": [
+          {
+            "id": 27,
+            "sku": "DEMO-TY-YAR-END",
+            "name": "Outer tie rod end for Toyota Yaris",
+            "price": "3162.00",
+            "stock": 35
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/products?page_size=0",
+      "label": "Anonymous",
+      "status": 422,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "detail": [
+          {
+            "loc": [
+              "query",
+              "page_size"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "type": "greater_than_equal"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "label": "Anonymous",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "status": "ok",
+        "database": "ok"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "label": "Anonymous",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer",
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "detail": "Sign in to continue"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "label": "Valid customer credentials",
+      "request": {
+        "email": "customer@autoparts-demo.example.com",
+        "password": "[redacted]"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "token_type": "bearer",
+        "expires_in": 1800,
+        "user": {
+          "id": 17,
+          "email": "customer@autoparts-demo.example.com",
+          "display_name": "Workshop Customer",
+          "role": "customer",
+          "is_demo": true
+        },
+        "access_token": "[redacted]"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "label": "Signed-in customer",
+      "authorization": "Bearer [redacted]",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "id": 17,
+        "email": "customer@autoparts-demo.example.com",
+        "display_name": "Workshop Customer",
+        "role": "customer",
+        "is_demo": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/products?page_size=1",
+      "label": "Anonymous",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer",
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "detail": "Sign in to continue"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/products?page_size=1",
+      "label": "Signed-in customer",
+      "authorization": "Bearer [redacted]",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "detail": "Administrator access required"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/products?page_size=1",
+      "label": "Signed-in administrator",
+      "authorization": "Bearer [redacted]",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "total": 120,
+        "items": [
+          {
+            "id": 45,
+            "sku": "DEMO-HD-CTY-CAB",
+            "stock": 28,
+            "is_active": true
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders/13",
+      "label": "Order owner",
+      "authorization": "Bearer [redacted]",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "id": 13,
+        "status": "pending",
+        "total": "3162.00",
+        "lines": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/orders/13",
+      "label": "Different signed-in customer",
+      "authorization": "Bearer [redacted]",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "detail": "Order could not be found."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "label": "Second customer signs out",
+      "authorization": "Bearer [redacted]",
+      "status": 204,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "label": "Second customer reuses revoked token",
+      "authorization": "Bearer [redacted]",
+      "status": 401,
+      "headers": {
+        "www-authenticate": "Bearer",
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "response": {
+        "detail": "Sign in to continue"
+      }
+    }
+  ]
+}

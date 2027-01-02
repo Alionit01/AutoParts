@@ -1,14 +1,32 @@
 # AutoParts architecture
 
-This plan follows the proposal's three-tier architecture and initial ER diagram. Core scope covers customer accounts, vehicle compatibility search, cart, simulated cash-on-delivery checkout, order history and administrative catalog, inventory and order management. [Project proposal](../proposal/AutoParts_Project_Proposal_Revised.docx)
+The implemented system follows the proposal's three-tier architecture. It supports customer accounts, vehicle compatibility search, cart, simulated cash-on-delivery checkout, order history and administrative catalog, inventory and order management. [Project proposal](../proposal/AutoParts_Project_Proposal_Revised.docx)
 
 ## Tier boundaries
 
 ```mermaid
-flowchart LR
-    UI[Next.js storefront, account and admin] -->|HTTPS REST / JSON| API[FastAPI routes and services]
-    API -->|SQLAlchemy| DB[(PostgreSQL)]
-    M[Alembic migrations] --> DB
+flowchart TB
+    Browser[Customer or administrator browser]
+    subgraph Web["Tier 1 · Presentation · Next.js"]
+        UI["Storefront, fitment, account, cart, orders and admin routes"]
+        Server["Server Components, Server Actions and API client"]
+        UI <-->|"Render and submit forms"| Server
+    end
+    subgraph App["Tier 2 · Application · FastAPI"]
+        API["REST routers, Pydantic validation and OpenAPI"]
+        Services["Catalog, auth and sessions, checkout and admin services"]
+        ORM["SQLAlchemy async ORM sessions and transactions"]
+        API <-->|"Validated schemas, role and ownership checks"| Services
+        Services <-->|"Mapped objects, queries and row locks"| ORM
+    end
+    subgraph Data["Tier 3 · Data · PostgreSQL"]
+        DB[("Accounts, sessions, catalog, fitments, cart, orders and stock")]
+    end
+    Migration["Alembic · authorized migration operator"]
+    Browser <-->|"HTTPS · HTML, form actions and session cookie"| UI
+    Server <-->|"HTTPS REST · JSON and Bearer JWT for private requests"| API
+    ORM <-->|"PostgreSQL wire protocol · asyncpg · verified TLS in cloud"| DB
+    Migration -->|"Versioned DDL"| DB
 ```
 
 | Tier | Responsibility |
@@ -19,6 +37,94 @@ flowchart LR
 
 ## Domain model and invariants
 
+```mermaid
+erDiagram
+    users ||--o{ auth_sessions : holds
+    users ||--o| carts : owns
+    users ||--o{ orders : places
+    categories ||--o{ products : groups
+    products ||--o{ fitments : fits
+    vehicles ||--o{ fitments : matches
+    carts ||--o{ cart_items : contains
+    products ||--o{ cart_items : selected_as
+    orders ||--o{ order_items : records
+    products ||--o{ order_items : purchased_as
+
+    users {
+        integer id PK
+        varchar email UK
+        varchar display_name
+        varchar password_hash
+        varchar role
+        boolean is_demo
+    }
+    auth_sessions {
+        uuid id PK
+        integer user_id FK
+        timestamptz expires_at
+    }
+    categories {
+        integer id PK
+        varchar name UK
+        boolean is_active
+    }
+    products {
+        integer id PK
+        integer category_id FK
+        varchar sku UK
+        varchar name
+        varchar brand
+        numeric price "12,2"
+        integer stock
+        text description
+        varchar image_url "nullable"
+        boolean is_active
+        boolean is_demo
+    }
+    vehicles {
+        integer id PK
+        varchar make
+        varchar model
+        smallint year
+        varchar variant
+    }
+    fitments {
+        integer product_id PK, FK
+        integer vehicle_id PK, FK
+    }
+    carts {
+        integer id PK
+        integer user_id FK, UK
+        bigint revision
+    }
+    cart_items {
+        integer id PK
+        integer cart_id FK
+        integer product_id FK
+        integer quantity
+    }
+    orders {
+        integer id PK
+        integer user_id FK
+        varchar status
+        numeric total "24,2"
+        text address
+        varchar recipient_name "nullable for legacy rows"
+        varchar phone "nullable for legacy rows"
+        varchar city "nullable for legacy rows"
+        uuid checkout_key "nullable for legacy rows"
+        varchar checkout_fingerprint "nullable for legacy rows"
+        timestamptz created_at
+    }
+    order_items {
+        integer id PK
+        integer order_id FK
+        integer product_id FK
+        integer quantity
+        numeric unit_price "12,2"
+    }
+```
+
 | Entities | Relationships and constraints |
 | --- | --- |
 | Users, Carts | A user has at most one cart and may have many orders. The API normalizes email, and PostgreSQL enforces unique lowercase addresses and the customer/admin role constraint. Users have a display name and an Argon2id password hash. |
@@ -28,7 +134,7 @@ flowchart LR
 | Cart items | Each line links a cart and product. The cart–product pair is unique and quantity is positive. FastAPI applies the 1–99 range and stock limits to cart writes. Each change increments the cart revision. |
 | Orders, Order items | An order belongs to one customer and checkout creates one or more lines. Each line records product, quantity and the checkout unit price. Orders keep the PKR total, status, creation time and delivery details. Checkout keys are unique per customer. |
 
-SQLAlchemy models live in `backend/app/models.py`. Alembic revision `0002_phase_two` adds the eight proposal tables and `auth_sessions`. Revision `0003_checkout` adds the cart revision, delivery contacts and checkout key and fingerprint. Existing order addresses and unit prices are preserved, and legacy contact and checkout fields are nullable. Product and line prices use `NUMERIC(12,2)`. Order totals use `NUMERIC(24,2)` to accommodate multiple high-value lines. FastAPI uses Python `Decimal` for both. PostgreSQL enforces foreign keys, positive line quantities, unique fitment and cart pairs, and non-negative finite prices and stock. Historical order lines restrict product deletion and retain their original unit price. Product and category availability use an active flag.
+The schema has ten application tables plus Alembic's `alembic_version` bookkeeping table. Database constraints enforce unique vehicle identities `(make, model, year, variant)`, cart lines `(cart_id, product_id)`, checkout keys `(user_id, checkout_key)` and the composite fitment primary key. Foreign-key actions cascade from an owner to sessions and carts, and from carts and orders to their lines. Category and historical order references restrict deletion. The API additionally checks order ownership, status transitions and that checkout has at least one line. [ORM models](../backend/app/models.py) · [Alembic revisions](../backend/migrations/versions)
 
 The deterministic development seed stores original listings with a demo flag and maps them to illustrative Pakistani vehicle fixtures. The storefront uses the flag to identify simulated prices, stock and fitments. [Dataset details](../README.md#demo-dataset)
 
@@ -72,9 +178,9 @@ Only development mode can run the seed or authenticate its demo users. In develo
 
 ## Deployment
 
-Docker Compose runs separate unprivileged frontend and API containers with PostgreSQL for local development. The frontend uses standalone output in its release container. The API container applies Alembic migrations on startup and listens on `PORT`.
+Docker Compose runs the Next.js development service, the unprivileged FastAPI service and PostgreSQL locally. The Compose API command applies Alembic migrations before starting FastAPI. The release images run as non-root users. The frontend release image uses Next.js standalone output, and the API starts Uvicorn on `PORT`. A trusted operator runs cloud migrations separately, so the API runtime can keep its restricted database role.
 
-The zero-cost demo uses separate Vercel Hobby projects for Next.js and FastAPI, with Neon Free for PostgreSQL. FastAPI exports its ASGI app from `backend/index.py`. A trusted operator applies Alembic migrations over the direct Neon connection before releasing the API. FastAPI uses the pooled Neon URL with server certificate and hostname verification, and Neon handles pooling for Vercel function instances. The API's runtime database role has table and sequence privileges and cannot modify user roles or migration history. [Vercel FastAPI runtime](https://vercel.com/docs/frameworks/backend/fastapi), [Neon connection pooling](https://neon.com/docs/connect/connection-pooling)
+The zero-cost demo uses separate Vercel Hobby projects for Next.js and FastAPI, with Neon Free for PostgreSQL. Each project's Container preset builds an OCI image from its release Dockerfile. Vercel serves each image as an HTTP function. A trusted operator applies Alembic migrations over the direct Neon connection before releasing the API. FastAPI uses the pooled Neon URL with server certificate and hostname verification, and Neon handles pooling for Vercel instances. The API's runtime database role has table and sequence privileges and cannot modify user roles or migration history. [Vercel Container Runtime](https://vercel.com/docs/functions/runtimes/container) · [Neon connection pooling](https://neon.com/docs/connect/connection-pooling)
 
 Next.js calls FastAPI over HTTPS from server-side code. The API owns the private database URL, JWT signing key, exact storefront CORS origin, and production authorization rules. Production disables API documentation and uses Secure, HttpOnly session cookies on the storefront. A trusted Neon operator promotes a verified registered account to administrator. Checkout simulates cash on delivery.
 

@@ -14,6 +14,7 @@ Submission branch on GitHub. [AutoParts main](https://github.com/Alionit01/AutoP
 | 5. Administration | Verified locally and in CI | Product and category management, vehicle fitments, stock updates and order fulfillment. Verified administrator permissions and customer denial. | `phase-5-administration` |
 | 6. Core release | Verified | Vercel Hobby storefront and API are live on Neon Free. Public customer, administrator and security checks passed. | [PR #4](https://github.com/Alionit01/AutoParts/pull/4) |
 | 7. Optional frontend enhancement | Complete | Opt-in 3D rotor on the homepage. Verified the static fallback, reduced motion, deferred loading, native scrolling and catalog navigation. | [PR #6](https://github.com/Alionit01/AutoParts/pull/6) |
+| CCP submission audit | Technical verification passed | Complete rubric cross-reference, final diagrams, API evidence, Compose execution and public Docker-image deployment. The group roster and individual submissions remain pending. | `a63c17c`, `2a4fd1b` |
 
 ## Phase 1 verification
 
@@ -107,3 +108,4 @@ Updated-quote recovery: [mobile](docs/screenshots/phase-6/commerce/mobile-checko
 - The production npm audit and Python environment audit reported zero known advisories after upgrading the local pip installer. A local production-mode storefront verified Secure, HttpOnly and SameSite=Lax cookies, cookie removal on sign-out and server-side token revocation. Live read-only checks verified HTTPS redirects, exact-origin CORS, uncached API health, disabled Swagger and OpenAPI, and anonymous administrator denial.
 - Live mobile and desktop browsing verified exact fitment and confirmed the WebGL renderer loads only after desktop opt-in. The mobile workshop photo used the responsive image path. The existing Vercel Hobby deployments and Neon Free database serve the same application builds.
 - The final submission includes the architecture, technology stack and setup instructions, a five-minute demo, and paired desktop and mobile screenshots. [README](README.md) · [Demo](docs/DEMO.md) · [Screenshots](docs/screenshots/final/README.md)
+- The CCP audit verified the Docker-based release of both application services on Vercel Hobby with the existing Neon Free database. GitHub Actions ran all three Compose services and both release images, passed 34 backend and 75 browser checks, and verified migrations and frontend checks. [Compliance report](docs/ccp/COMPLIANCE.md) · [Runtime evidence](docs/ccp/evidence/RUNTIME.md) · [CI](https://github.com/Alionit01/AutoParts/actions/runs/53290305470)

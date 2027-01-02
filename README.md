@@ -22,7 +22,7 @@ AutoParts is a vehicle-fitment storefront for the Pakistani market. Search by pa
 | Application | Python 3.12, FastAPI, Pydantic and SQLAlchemy with asyncpg | Validates requests, enforces roles and order ownership, and coordinates checkout, stock and fulfillment transactions. |
 | Data | PostgreSQL 16 for local development and CI, Neon PostgreSQL for the live demo, Alembic for schema migrations | Stores the catalog, exact vehicle fitments, accounts, inventory and orders. FastAPI is the only web service with database access. |
 
-Docker Compose runs all three tiers locally. The deployed storefront and API run as separate Vercel Hobby projects with Neon Free PostgreSQL. GitHub Actions runs the backend, frontend and Playwright suites. [Architecture details](docs/ARCHITECTURE.md)
+Docker Compose runs all three tiers locally. Vercel Hobby builds and runs the storefront and API as separate OCI container images, with Neon Free PostgreSQL for persistence. GitHub Actions runs the Compose stack, builds and runs release images, and checks the backend, frontend and Playwright suites. [Architecture details](docs/ARCHITECTURE.md) · [CCP compliance and evidence](docs/ccp/COMPLIANCE.md)
 
 ## Start with Docker Compose
 
@@ -51,6 +51,7 @@ docker compose exec backend python -m app.seed
 | Create an account | [localhost:3000/register](http://localhost:3000/register) |
 | API and database readiness | [localhost:8000/api/v1/health](http://localhost:8000/api/v1/health) |
 | Swagger UI | [localhost:8000/docs](http://localhost:8000/docs) |
+| OpenAPI JSON | [localhost:8000/openapi.json](http://localhost:8000/openapi.json) |
 
 Compose applies Alembic migrations before starting FastAPI. Both web ports bind to loopback and PostgreSQL uses a named volume. `docker compose down` stops the stack and retains its data.
 
@@ -196,12 +197,12 @@ Playwright covers account and catalog flows, a seeded purchase, changed quote an
 
 ## Zero-cost deployment
 
-The non-commercial demo runs as two Vercel Hobby projects backed by Neon Free PostgreSQL. Checkout uses simulated cash on delivery. [Storefront](https://autoparts-storefront-sigma.vercel.app), [API readiness](https://autoparts-api-sigma.vercel.app/api/v1/health)
+The non-commercial demo runs two Dockerfile-built images on Vercel Hobby's Container Runtime and uses Neon Free PostgreSQL. Vercel runs the images as HTTP functions that scale on demand. Checkout uses simulated cash on delivery. [Storefront](https://autoparts-storefront-sigma.vercel.app) · [API readiness](https://autoparts-api-sigma.vercel.app/api/v1/health) · [Vercel Container Runtime](https://vercel.com/docs/functions/runtimes/container)
 
-| Vercel project | Source directory | Framework |
+| Vercel project | Image and runtime | Port |
 | --- | --- | --- |
-| `autoparts-storefront` | `frontend` | Next.js on Node.js 22 |
-| `autoparts-api` | `backend` | FastAPI on Python 3.12 |
+| `autoparts-storefront` | [`frontend/Dockerfile`](frontend/Dockerfile), Next.js standalone on Node.js 22 | `3000` |
+| `autoparts-api` | [`backend/Dockerfile`](backend/Dockerfile), FastAPI on Python 3.12 | `8000` |
 
 Use the existing `AutoParts` Neon project and its `production` branch. Both Vercel projects use the Cleveland region (`cle1`), where the Neon database is hosted. Neon Free includes 1 GB of storage, 100 compute unit-hours and 5 GB of public transfer per project each month. Its compute scales to zero, and its restore history is six hours. Vercel Hobby usage caps and Neon Free retention apply to the demo. [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Neon plans](https://neon.com/docs/introduction/plans)
 
@@ -218,7 +219,14 @@ Use the existing `AutoParts` Neon project and its `production` branch. Both Verc
 | Storefront | `AUTH_COOKIE_SECURE` | `true` |
 
 1. From a trusted operator environment in `backend/`, set `AUTOPARTS_DATABASE_URL` to the **direct** Neon operator URL with `sslmode=verify-full`. Run `alembic upgrade head`, `alembic current` and `alembic check`. To populate the demo catalog, run `python -m app.seed --catalog-only`. Keep the operator URL in the operator session and grant the API role only the table and sequence privileges it needs. Review grants when new migrations add objects. [Neon connection pooling](https://neon.com/docs/connect/connection-pooling)
-2. Deploy changed services from a reviewed Git commit. In a clean checkout, use `vercel deploy backend --project autoparts-api --scope alionit01s-projects --prod` for API changes. Stage storefront releases with `vercel deploy frontend --project autoparts-storefront --scope alionit01s-projects --prod --skip-domain`. Check the staged URL with `vercel curl` and promote the verified deployment with `vercel promote <deployment-id> --scope alionit01s-projects`. Provider environment variables apply to new builds. [Vercel staging and promotion](https://vercel.com/docs/cli/deploying-from-cli)
+2. Stage the affected container images from a reviewed Git commit and a clean checkout. Each service's `vercel.json` selects the Container preset for its Dockerfile. [API configuration](backend/vercel.json) · [Storefront configuration](frontend/vercel.json)
+
+   ```sh
+   vercel deploy backend --project autoparts-api --scope alionit01s-projects --prod --skip-domain --env PORT=8000
+   vercel deploy frontend --project autoparts-storefront --scope alionit01s-projects --prod --skip-domain --env PORT=3000
+   ```
+
+   Use the project's authenticated preview access to check the staged API readiness and catalog, then verify storefront catalog data, image loading and private-route redirects. Promote the verified deployment with `vercel promote <deployment-id> --scope alionit01s-projects`. [Vercel staging and promotion](https://vercel.com/docs/cli/deploying-from-cli)
 3. Verify public health, catalog and fitment, registration and sign-in, simulated checkout, order ownership, administrator operations, secure cookies and session revocation. Check that public Swagger and OpenAPI return 404 and that the API allows only the configured browser origin.
 4. For administrator access, register through the storefront and verify the account owner out of band. A trusted Neon operator can promote the verified user by ID.
 
@@ -237,4 +245,5 @@ Use the existing `AutoParts` Neon project and its `production` branch. Both Verc
 - [Design system](docs/DESIGN.md)
 - [Demonstration guide](docs/DEMO.md)
 - [Final screenshots](docs/screenshots/final/README.md)
+- [CCP compliance report and submission evidence](docs/ccp/COMPLIANCE.md)
 - [Roadmap and verification](ROADMAP.md)
