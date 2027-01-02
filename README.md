@@ -1,8 +1,18 @@
 # AutoParts
 
-AutoParts is a vehicle-fitment parts storefront for the Pakistani market. Browse the catalog, search by part or SKU, or select a make, model, year and variant to see compatible parts. Sign in to add parts to your cart, place a simulated cash-on-delivery order in PKR, and view or cancel your pending orders.
+[![AutoParts homepage with part search and a vehicle selector](docs/screenshots/final/desktop-home.jpg)](https://autoparts-storefront-sigma.vercel.app)
 
-[Live storefront](https://autoparts-storefront-sigma.vercel.app) · [API readiness](https://autoparts-api-sigma.vercel.app/api/v1/health) · [Five-minute demo](docs/DEMO.md) · [Final screenshots](docs/screenshots/final/README.md)
+AutoParts is a vehicle-fitment storefront for the Pakistani market. Search by part or SKU, find compatible parts by vehicle, and place simulated cash-on-delivery orders in PKR. Administrators manage the catalog, stock, and fulfillment.
+
+**[Live storefront](https://autoparts-storefront-sigma.vercel.app)** · [Five-minute demo](docs/DEMO.md) · [Screenshot gallery](docs/screenshots/final/README.md)
+
+**Jump to** [Docker setup](#start-with-docker-compose) · [Native setup](#run-without-docker) · [Demo accounts](#demo-dataset) · [Architecture](#architecture-and-technology-stack) · [Testing](#verification) · [Deployment](#zero-cost-deployment)
+
+## Project preview
+
+| Find parts that fit | Manage the catalog |
+| --- | --- |
+| [![Desktop catalog filtered to parts for a Toyota Corolla](docs/screenshots/final/desktop-fitment.jpg)](docs/screenshots/final/desktop-fitment.jpg) | [![Desktop administrator product editor with stock and fitment controls](docs/screenshots/final/desktop-admin-product.jpg)](docs/screenshots/final/desktop-admin-product.jpg) |
 
 ## Architecture and technology stack
 
