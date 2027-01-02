@@ -43,7 +43,7 @@ jobs:
           docker build --tag autoparts-web:ci --file frontend/Dockerfile frontend
       - name: Run the three-tier Docker Compose stack
         run: |
-          compose=(docker compose --env-file .env.example)
+          compose=(env -u AUTOPARTS_DATABASE_URL docker compose --env-file .env.example)
           trap '"${compose[@]}" logs; "${compose[@]}" down --volumes' EXIT
           "${compose[@]}" up --detach --build --wait
           "${compose[@]}" ps
