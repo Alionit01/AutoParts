@@ -40,7 +40,21 @@ jobs:
       - name: Build production container images
         run: |
           docker build --tag autoparts-api:ci --file backend/Dockerfile backend
-          docker build --tag autoparts-web:ci --file frontend/Dockerfile.release frontend
+          docker build --tag autoparts-web:ci --file frontend/Dockerfile frontend
+      - name: Run the three-tier Docker Compose stack
+        run: |
+          compose=(docker compose --env-file .env.example)
+          trap '"${compose[@]}" logs; "${compose[@]}" down --volumes' EXIT
+          "${compose[@]}" up --detach --build --wait
+          "${compose[@]}" ps
+          "${compose[@]}" exec -T backend alembic current
+          "${compose[@]}" exec -T backend python -m app.seed
+          curl --fail --silent --show-error http://127.0.0.1:8000/api/v1/health
+          curl --fail --silent --show-error http://127.0.0.1:8000/docs --output /dev/null
+          curl --fail --silent --show-error 'http://127.0.0.1:8000/api/v1/products?page_size=1' \
+            | python -c 'import json, sys; assert json.load(sys.stdin)["items"][0]["sku"].startswith("DEMO-")'
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 \
+            http://127.0.0.1:3000/products --output /dev/null
       - name: Check backend and migrations
         working-directory: backend
         run: |
