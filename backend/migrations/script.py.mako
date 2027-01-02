@@ -5,6 +5,13 @@ Revises: ${down_revision | comma,n}
 """
 
 from collections.abc import Sequence
+
+% if "op." in (upgrades or "") or "op." in (downgrades or ""):
+from alembic import op
+% endif
+% if "sa." in (upgrades or "") or "sa." in (downgrades or ""):
+import sqlalchemy as sa
+% endif
 ${imports if imports else ""}
 
 revision: str = ${repr(up_revision)}

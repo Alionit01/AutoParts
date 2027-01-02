@@ -1,5 +1,28 @@
-@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap");
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/barlow-condensed-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/barlow-condensed-700.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("/fonts/source-sans-3.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
 
 @theme {
   --color-graphite: #18262e;
@@ -97,30 +120,6 @@ section[id] {
   transform: none;
 }
 
-.hero {
-  display: grid;
-  gap: 1.5rem;
-  padding-block: clamp(2rem, 6vw, 5rem);
-}
-
-.hero-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-}
-
-.hero-copy h1 {
-  font-size: clamp(3.25rem, 7vw, 7rem);
-  line-height: 0.94;
-  max-width: 9ch;
-}
-
-.hero-copy p {
-  @apply mt-4 text-steel text-lg leading-snug;
-  max-width: 36ch;
-}
-
 .primary-link {
   @apply mt-6 inline-flex min-h-11 items-center bg-petrol px-5 py-2 font-bold text-white;
   border-radius: 2px;
@@ -134,45 +133,8 @@ section[id] {
   outline-color: var(--color-petrol);
 }
 
-.hero-media {
-  @apply relative isolate overflow-hidden bg-graphite;
-  aspect-ratio: 4 / 3;
-}
-
-.hero-media img {
-  object-fit: cover;
-  object-position: 54% center;
-}
-
-.information-section {
-  @apply border-rule border-t;
-}
-
-.fitment-inner,
-.status-inner,
 .footer-inner {
   @apply flex flex-wrap justify-between gap-x-8 gap-y-4 py-7;
-}
-
-.fitment-inner p,
-.status-inner p {
-  @apply mt-2;
-}
-
-.fitment-fields {
-  @apply border-rule grid w-full max-w-md grid-cols-2 self-center border-b;
-}
-
-.fitment-fields li {
-  @apply border-rule border-t px-2 py-2 font-semibold;
-}
-
-.fitment-fields li:nth-child(even) {
-  @apply border-rule border-l;
-}
-
-.status-inner {
-  align-items: center;
 }
 
 .text-link {
@@ -194,24 +156,145 @@ section[id] {
     align-items: center;
     justify-content: space-between;
   }
-
-  .hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  }
-
-  .hero-media {
-    aspect-ratio: auto;
-    min-height: clamp(22rem, 38vw, 35rem);
-    clip-path: polygon(7% 0%, 100% 0%, 100% 100%, 0% 100%);
-  }
 }
 
-@media (min-width: 64rem) {
-  .fitment-fields {
-    @apply grid-cols-4;
+.auth-layout {
+  max-width: 72rem;
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.auth-panel {
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: var(--color-white);
+  border: 1px solid var(--color-rule);
+  border-block-start: 4px solid var(--color-petrol);
+}
+
+.account-title {
+  font-size: clamp(2.75rem, 5.5vw, 4.75rem);
+  line-height: 0.98;
+  margin-block-end: 1.5rem;
+}
+
+.auth-media {
+  display: none;
+}
+
+.account-form,
+.account-field {
+  display: grid;
+}
+
+.account-form {
+  gap: 1rem;
+}
+
+.account-field {
+  gap: 0.25rem;
+}
+
+.account-field label,
+.account-details dt {
+  font-weight: 600;
+}
+
+.account-field input {
+  min-height: 2.75rem;
+  width: 100%;
+  border: 1px solid var(--color-steel);
+  border-radius: 2px;
+  background: var(--color-white);
+  padding: 0.5rem 0.75rem;
+  color: var(--color-graphite);
+}
+
+.account-field input:focus-visible {
+  outline: 3px solid var(--color-petrol);
+  outline-offset: 2px;
+}
+
+.account-field input[aria-invalid="true"] {
+  border-color: var(--color-oxide);
+}
+
+.account-error {
+  color: var(--color-oxide);
+}
+
+.account-hint {
+  color: var(--color-steel);
+}
+
+.account-submit {
+  justify-content: center;
+  margin-block-start: 0.25rem;
+}
+
+.account-submit:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+.auth-switch {
+  margin-block-start: 1.25rem;
+  border-block-start: 1px solid var(--color-rule);
+  padding-block-start: 0.5rem;
+}
+
+.account-page {
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.account-details {
+  max-width: 32rem;
+  border-block-start: 3px solid var(--color-petrol);
+  padding-block-start: 0.5rem;
+}
+
+.account-details dl {
+  margin-block-end: 1.5rem;
+}
+
+.account-details dl > div {
+  display: grid;
+  gap: 0.25rem 1rem;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr);
+  padding-block: 0.75rem;
+  border-block-end: 1px solid var(--color-rule);
+}
+
+.account-details dd {
+  overflow-wrap: anywhere;
+}
+
+.account-details form + form {
+  margin-block-start: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .auth-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1rem, 2vw, 2rem);
+    align-items: stretch;
   }
 
-  .fitment-fields li + li {
-    @apply border-rule border-l;
+  .auth-media {
+    position: relative;
+    display: block;
+    background: var(--color-graphite);
+    clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .auth-media img {
+    object-fit: cover;
+    object-position: 53% center;
+  }
+
+  .account-submit {
+    justify-self: start;
   }
 }

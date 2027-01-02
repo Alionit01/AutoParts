@@ -1,0 +1,151 @@
+{
+  "date": "2027-01-02",
+  "results": [
+    {
+      "method": "GET",
+      "url": "https://autoparts-api-sigma.vercel.app/api/v1/health",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "application/json",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload"
+      },
+      "response": {
+        "status": "ok",
+        "database": "ok"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "https://autoparts-api-sigma.vercel.app/api/v1/products?q=DEMO-TY-YAR-END&page_size=1",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "application/json",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload"
+      },
+      "response": {
+        "items": [
+          {
+            "id": 17,
+            "sku": "DEMO-TY-YAR-END",
+            "name": "Outer tie rod end for Toyota Yaris",
+            "brand": "Indus Chassis",
+            "price": "3162.00",
+            "stock": 36,
+            "image_url": "/catalog/end.webp",
+            "category": {
+              "id": 5,
+              "name": "Steering"
+            },
+            "is_demo": true,
+            "matches_vehicle": null
+          }
+        ],
+        "page": 1,
+        "page_size": 1,
+        "total": 1,
+        "total_pages": 1
+      }
+    },
+    {
+      "method": "GET",
+      "url": "https://autoparts-api-sigma.vercel.app/api/v1/admin/products",
+      "status": 401,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "application/json",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "www-authenticate": "Bearer"
+      },
+      "response": {
+        "detail": "Sign in to continue"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "https://autoparts-api-sigma.vercel.app/docs",
+      "status": 404,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "application/json",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload"
+      },
+      "response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "https://autoparts-api-sigma.vercel.app/openapi.json",
+      "status": 404,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "application/json",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload"
+      },
+      "response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://autoparts-api-sigma.vercel.app/api/v1/auth/login",
+      "status": 401,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "application/json",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "www-authenticate": "Bearer"
+      },
+      "response": {
+        "detail": "Email or password is incorrect"
+      }
+    },
+    {
+      "method": "OPTIONS",
+      "url": "https://autoparts-api-sigma.vercel.app/api/v1/auth/me",
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://autoparts-storefront-sigma.vercel.app",
+        "cache-control": "no-store",
+        "content-type": "text/plain; charset=utf-8",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload"
+      },
+      "origin": "https://autoparts-storefront-sigma.vercel.app"
+    },
+    {
+      "method": "OPTIONS",
+      "url": "https://autoparts-api-sigma.vercel.app/api/v1/auth/me",
+      "status": 400,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "text/plain; charset=utf-8",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload"
+      },
+      "origin": "https://untrusted.example"
+    },
+    {
+      "url": "https://autoparts-storefront-sigma.vercel.app",
+      "width": 390,
+      "browser": "Chromium",
+      "checks": [
+        "SKU search",
+        "product detail",
+        "product image decode",
+        "private order route redirects to sign-in"
+      ]
+    },
+    {
+      "url": "https://autoparts-storefront-sigma.vercel.app",
+      "width": 1440,
+      "browser": "Chromium",
+      "checks": [
+        "SKU search",
+        "product detail",
+        "product image decode",
+        "private order route redirects to sign-in"
+      ]
+    }
+  ]
+}

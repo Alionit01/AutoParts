@@ -1,56 +1,140 @@
-import Image from "next/image";
-import { ApiStatus } from "@/components/api-status";
+import Link from "next/link";
+import { Suspense } from "react";
+import {
+  getCategories,
+  getProducts,
+  getVehicles,
+} from "@/features/catalog/api";
+import {
+  catalogHref,
+  readFilters,
+  type SearchParams,
+} from "@/features/catalog/filters";
+import {
+  CatalogError,
+  CatalogLoading,
+  DemoNote,
+  ProductGrid,
+} from "@/features/catalog/presentation";
+import { StorefrontHero } from "@/features/catalog/storefront-hero";
+import { VehicleSelector } from "@/features/catalog/vehicle-selector";
 
-export const dynamic = "force-dynamic";
+async function HomeFitment({ vehicleId }: { vehicleId?: string }) {
+  const vehicles = await getVehicles();
+  if (vehicles.status !== "ok")
+    return (
+      <CatalogError title="Vehicle selection is temporarily unavailable." />
+    );
+  return (
+    <VehicleSelector
+      key={vehicleId}
+      vehicles={vehicles.data}
+      state={{ vehicle_id: vehicleId }}
+      target="/products"
+    />
+  );
+}
 
-const fitmentFields = ["Make", "Model", "Year", "Variant"];
+async function FeaturedProducts({ vehicleId }: { vehicleId?: string }) {
+  const products = await getProducts(
+    { sort: "featured", availability: "in_stock", vehicle_id: vehicleId },
+    4,
+  );
+  if (products.status === "missing" || products.status === "invalid") {
+    return (
+      <p role="alert">
+        That vehicle selection is unavailable.{" "}
+        <Link className="text-link" href="/">
+          Clear vehicle
+        </Link>
+      </p>
+    );
+  }
+  if (products.status !== "ok") return <CatalogError />;
+  if (!products.data.items.length)
+    return <p>No featured parts are available for this selection.</p>;
+  return (
+    <ProductGrid
+      products={products.data.items}
+      state={{ vehicle_id: vehicleId }}
+    />
+  );
+}
 
-export default function Home() {
+async function CategoryDirectory({ vehicleId }: { vehicleId?: string }) {
+  const categories = await getCategories();
+  if (categories.status !== "ok")
+    return <CatalogError title="Categories are temporarily unavailable." />;
+  if (!categories.data.length) return <p>No categories are available yet.</p>;
+  return (
+    <ul className="category-directory" role="list">
+      {categories.data.map((category) => (
+        <li key={category.id}>
+          <Link
+            href={catalogHref(`/categories/${category.id}`, {
+              vehicle_id: vehicleId,
+            })}
+          >
+            <span>{category.name}</span>
+            <small>{category.product_count} parts</small>
+            <span aria-hidden="true" className="category-arrow">
+              ↗
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const { vehicle_id } = readFilters(await searchParams);
   return (
     <>
-      <section className="layout-shell hero" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <h1 id="hero-title">Find parts for your vehicle</h1>
-          <p>
-            AutoParts is building a way to match replacement parts to the exact
-            make, model, year and variant of vehicles in Pakistan.
-          </p>
-          <a className="primary-link" href="#fitment">
-            See how fitment works
-          </a>
-        </div>
-        <div className="hero-media">
-          <Image
-            alt="A ventilated brake rotor and brake pads on a workshop bench"
-            src="/workbench-brake-rotor.webp"
-            fill
-            preload
-            sizes="(min-width: 80rem) 710px, (min-width: 48rem) 55vw, 100vw"
-          />
-        </div>
-      </section>
-
+      <StorefrontHero vehicleId={vehicle_id} />
+      <div className="layout-shell home-fitment">
+        <Suspense
+          fallback={<CatalogLoading title="Loading vehicle selector…" />}
+        >
+          <HomeFitment vehicleId={vehicle_id} />
+        </Suspense>
+      </div>
       <section
-        className="information-section"
-        id="fitment"
-        aria-labelledby="fitment-title"
+        className="layout-shell storefront-section"
+        aria-labelledby="featured-title"
       >
-        <div className="layout-shell fitment-inner">
-          <div>
-            <h2 id="fitment-title">Vehicle fitment</h2>
-            <p>
-              These details identify which parts are compatible with your vehicle.
-            </p>
+        <div className="storefront-section-head">
+          <h2 id="featured-title">Featured parts</h2>
+          <Link
+            className="text-link"
+            href={catalogHref("/products", { vehicle_id })}
+          >
+            Browse all parts <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+        <DemoNote />
+        <Suspense fallback={<CatalogLoading title="Loading featured parts…" />}>
+          <FeaturedProducts vehicleId={vehicle_id} />
+        </Suspense>
+      </section>
+      <section
+        className="storefront-category-section"
+        id="categories"
+        aria-labelledby="categories-title"
+      >
+        <div className="layout-shell storefront-section">
+          <div className="storefront-section-head">
+            <h2 id="categories-title">Shop by category</h2>
           </div>
-          <ol className="fitment-fields" role="list">
-            {fitmentFields.map((field) => (
-              <li key={field}>{field}</li>
-            ))}
-          </ol>
+          <Suspense fallback={<CatalogLoading title="Loading categories…" />}>
+            <CategoryDirectory vehicleId={vehicle_id} />
+          </Suspense>
         </div>
       </section>
-
-      <ApiStatus />
     </>
   );
 }

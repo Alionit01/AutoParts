@@ -8,11 +8,11 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
-        command: "npm run start",
+        command: "npm run start -- --hostname 127.0.0.1",
         url: baseURL,
         reuseExistingServer: !process.env.CI,
       },
-  projects: [375, 768, 1440].map((width) => ({
+  projects: [375, 390, 768, 1024, 1440].map((width) => ({
     name: `${width}px`,
     use: { viewport: { width, height: 900 } },
   })),

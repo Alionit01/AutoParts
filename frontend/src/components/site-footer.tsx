@@ -11,9 +11,11 @@ export function SiteFooter() {
             A parts storefront for Pakistani-market vehicles.
           </p>
         </div>
-        <a className="footer-link" href={apiDocsUrl()}>
-          API documentation
-        </a>
+        {process.env.API_DOCS_ENABLED !== "false" && (
+          <a className="footer-link" href={apiDocsUrl()}>
+            API documentation
+          </a>
+        )}
       </div>
     </footer>
   );
